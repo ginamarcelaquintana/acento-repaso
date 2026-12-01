@@ -12,7 +12,7 @@ export type StudyMode =
   | 'participios'
   | 'ed-game';
 
-export type VoiceMode = 'es-CO' | 'en' | 'fr' | 'mixed-en' | 'mixed-fr';
+export type VoiceMode = 'es-CO' | 'en' | 'en-gb' | 'fr' | 'mixed-en' | 'mixed-fr';
 
 export interface GrammarExample {
   target: string;

@@ -53,12 +53,31 @@ export function diagnoseEdPronunciationMistake(
     return 'Selecciona primero una opción para comprobar tu respuesta.';
   }
 
+  if (exercise.kind === 'listen-ipa' && exercise.ipaOptions) {
+    const picked = exercise.ipaOptions.find((opt) => opt.id === selectedId);
+    if (!picked) return exercise.progressiveHints[0];
+
+    if (picked.variant === 'ed') {
+      return `¡Ojo con la trampa del español! En inglés la terminación -ed nunca se transcribe ni se pronuncia literal como /ed/. Escucha cuántos golpes de voz oyes realmente.`;
+    }
+
+    if (picked.variant === 'id' && exercise.sound !== 'id') {
+      return `La transcripción ${picked.ipa} agrega una sílaba extra /ɪd/, pero solo ocurre cuando el verbo base termina en sonido /t/ o /d/. Escucha de nuevo cuántas sílabas suenan.`;
+    }
+
+    if (picked.variant !== 'id' && exercise.sound === 'id') {
+      return `Escucha con calma el final del verbo: la base termina sonoramente en /t/ o /d/, así que la transcripción necesita la sílaba extra /ɪd/.`;
+    }
+
+    return `¡Muy cerca! La transcripción ${picked.ipa} cambia la vibración final. Escúchalo despacio: si vibra en la garganta termina en /d/; si es aire seco termina en /t/.`;
+  }
+
   if (exercise.kind === 'choose-audio-4' && exercise.audioOptions) {
     const picked = exercise.audioOptions.find((opt) => opt.id === selectedId);
     if (!picked) return exercise.progressiveHints[0];
 
     if (picked.variant === 'ed') {
-      return `¡Ojo con la trampa del español! Leer -ed literalmente como "ed" nunca ocurre en los verbos regulares en inglés. ${exercise.progressiveHints[0]}`;
+      return `¡Ojo con la trampa del español! Leer -ed literalmente como "ed" nunca ocurre en los verbos regulares en inglés. Escucha el último sonido del verbo base.`;
     }
 
     if (picked.variant === 'id' && exercise.sound !== 'id') {

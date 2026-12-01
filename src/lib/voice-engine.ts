@@ -12,7 +12,7 @@ export interface SpeakOptions {
 
 interface SpeechSegment {
   text: string;
-  lang: 'es-CO' | 'en-US' | 'fr-FR';
+  lang: 'es-CO' | 'en-US' | 'en-GB' | 'fr-FR';
 }
 
 const FALLBACK_COOLDOWN_MS = 3000;
@@ -70,7 +70,7 @@ function autoSegmentBilingualText(
   mode: VoiceMode,
   targetLang?: Language
 ): string {
-  if (mode === 'en' || mode === 'fr') return sanitized;
+  if (mode === 'en' || mode === 'en-gb' || mode === 'fr') return sanitized;
   if (/\{(?:en|fr):/.test(sanitized)) return sanitized;
 
   const langTag =
@@ -111,6 +111,9 @@ function parseSegments(
   if (mode === 'en') {
     return [{ text: stripTagsAndQuotes(sanitized), lang: 'en-US' }];
   }
+  if (mode === 'en-gb') {
+    return [{ text: stripTagsAndQuotes(sanitized), lang: 'en-GB' }];
+  }
   if (mode === 'fr') {
     return [{ text: stripTagsAndQuotes(sanitized), lang: 'fr-FR' }];
   }
@@ -144,11 +147,11 @@ function parseSegments(
 
 function pickBestVoice(
   voices: SpeechSynthesisVoice[],
-  targetLang: 'es-CO' | 'en-US' | 'fr-FR'
+  targetLang: 'es-CO' | 'en-US' | 'en-GB' | 'fr-FR'
 ): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
 
-  const preferredPatterns: Record<'es-CO' | 'en-US' | 'fr-FR', string[]> = {
+  const preferredPatterns: Record<'es-CO' | 'en-US' | 'en-GB' | 'fr-FR', string[]> = {
     'es-CO': [
       'salome',
       'salomé',
@@ -173,6 +176,16 @@ function pickBestVoice(
       'libby',
       'en-us',
       'en-gb',
+    ],
+    'en-GB': [
+      'sonia',
+      'libby',
+      'google uk english female',
+      'serena',
+      'martha',
+      'en-gb',
+      'british',
+      'en-us',
     ],
     'fr-FR': [
       'viviennemultilingual',
@@ -285,17 +298,14 @@ class VoiceEngineController {
     this.activeCallbacks = {};
   }
 
-  async speak(options: SpeakOptions): Promise<void> {
-    if (typeof window === 'undefined') return;
-    if (options.muted || !options.text.trim()) {
-      options.onEnd?.();
-      return;
-    }
-
-    this.stop();
-    const runId = ++this.activeRunId;
-    this.activeCallbacks = { onStart: options.onStart, onEnd: options.onEnd };
-
+  private prepareTtsPayload(
+    options: Pick<SpeakOptions, 'text' | 'mode' | 'targetLang' | 'slow'>
+  ): {
+    effectiveMode: VoiceMode;
+    slow: boolean;
+    payloadText: string;
+    cacheKey: string;
+  } | null {
     const slow = Boolean(options.slow);
     const effectiveMode: VoiceMode =
       options.mode === 'es-CO' && options.targetLang
@@ -311,8 +321,7 @@ class VoiceEngineController {
     );
     const strippedCheck = stripTagsAndQuotes(segmentedForApi);
     if (!strippedCheck) {
-      options.onEnd?.();
-      return;
+      return null;
     }
 
     const payloadText =
@@ -320,7 +329,63 @@ class VoiceEngineController {
         ? segmentedForApi
         : strippedCheck.slice(0, 680);
 
-    const cacheKey = `${effectiveMode}:${slow ? 's' : 'n'}:${payloadText}`;
+    return {
+      effectiveMode,
+      slow,
+      payloadText,
+      cacheKey: `${effectiveMode}:${slow ? 's' : 'n'}:${payloadText}`,
+    };
+  }
+
+  async preload(
+    options: Pick<SpeakOptions, 'text' | 'mode' | 'targetLang' | 'slow'>
+  ): Promise<void> {
+    if (typeof window === 'undefined' || !options.text.trim()) return;
+    if (Date.now() < this.apiCooldownUntil) return;
+
+    const prepared = this.prepareTtsPayload(options);
+    if (!prepared || this.blobCache.has(prepared.cacheKey)) return;
+
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: prepared.payloadText,
+          mode: prepared.effectiveMode,
+          slow: prepared.slow,
+        }),
+      });
+      const contentType = res.headers.get('content-type') ?? '';
+      if (res.ok && contentType.includes('audio/')) {
+        const blob = await res.blob();
+        if (blob.size > 0 && !this.blobCache.has(prepared.cacheKey)) {
+          this.blobCache.set(prepared.cacheKey, URL.createObjectURL(blob));
+        }
+      }
+    } catch {
+      // Background preload failures are ignored cleanly
+    }
+  }
+
+  async speak(options: SpeakOptions): Promise<void> {
+    if (typeof window === 'undefined') return;
+    if (options.muted || !options.text.trim()) {
+      options.onEnd?.();
+      return;
+    }
+
+    this.stop();
+    const runId = ++this.activeRunId;
+    this.activeCallbacks = { onStart: options.onStart, onEnd: options.onEnd };
+
+    const prepared = this.prepareTtsPayload(options);
+    if (!prepared) {
+      options.onEnd?.();
+      return;
+    }
+
+    const { effectiveMode, slow, payloadText, cacheKey } = prepared;
     const cachedUrl = this.blobCache.get(cacheKey);
 
     if (cachedUrl) {

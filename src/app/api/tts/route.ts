@@ -4,12 +4,12 @@ import { z } from 'zod';
 
 const TtsRequestSchema = z.object({
   text: z.string().trim().min(1).max(700),
-  mode: z.enum(['es-CO', 'en', 'fr', 'mixed-en', 'mixed-fr']).default('es-CO'),
+  mode: z.enum(['es-CO', 'en', 'en-gb', 'fr', 'mixed-en', 'mixed-fr']).default('es-CO'),
   slow: z.boolean().optional().default(false),
 });
 
 type TtsMode = z.infer<typeof TtsRequestSchema>['mode'];
-type SpeechLang = 'es-CO' | 'en-US' | 'fr-FR';
+type SpeechLang = 'es-CO' | 'en-US' | 'en-GB' | 'fr-FR';
 
 interface SpeechSegment {
   text: string;
@@ -30,6 +30,8 @@ function buildVoiceInstructions(mode: TtsMode, slow: boolean): string {
       return `${basePersona} Speak in natural, educated, neutral Colombian Spanish (warm Bogotá accent). ${paceNote}`;
     case 'en':
       return `${basePersona} Speak in natural, clear standard North American English with crisp native pronunciation. ${paceNote}`;
+    case 'en-gb':
+      return `${basePersona} Speak in natural, clear standard British English with crisp articulated word-final /t/, /d/, and /ɪd/ endings. ${paceNote}`;
     case 'fr':
       return `${basePersona} Speak in natural, clear standard French (neutral Parisian cadence, accurate liaisons and nasal vowels). ${paceNote}`;
     case 'mixed-en':
@@ -81,7 +83,9 @@ function sanitizeSegmentText(rawText: string, mode: TtsMode): string {
 }
 
 function autoSegmentBilingualText(sanitized: string, mode: TtsMode): string {
-  if (mode === 'en' || mode === 'fr' || mode === 'es-CO') return sanitized;
+  if (mode === 'en' || mode === 'en-gb' || mode === 'fr' || mode === 'es-CO') {
+    return sanitized;
+  }
   if (/\{(?:en|fr):/.test(sanitized)) return sanitized;
 
   const langTag = mode === 'mixed-fr' ? 'fr' : 'en';
@@ -110,6 +114,10 @@ function extractSpeechSegments(rawText: string, mode: TtsMode): SpeechSegment[] 
   if (mode === 'en') {
     const clean = stripTagsAndQuotes(sanitized);
     return clean ? [{ text: clean, tl: 'en-US' }] : [];
+  }
+  if (mode === 'en-gb') {
+    const clean = stripTagsAndQuotes(sanitized);
+    return clean ? [{ text: clean, tl: 'en-GB' }] : [];
   }
   if (mode === 'fr') {
     const clean = stripTagsAndQuotes(sanitized);

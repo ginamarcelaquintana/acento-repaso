@@ -3,11 +3,10 @@ export type EdSoundKey = 't' | 'd' | 'id';
 export type EdAudioVariantKey = 't' | 'd' | 'id' | 'ed';
 
 export type EdGameKind =
-  | 'classify-sound'
-  | 'listen-ending'
+  | 'context-sound'
+  | 'listen-ipa'
   | 'choose-audio-4'
-  | 'odd-sound-out'
-  | 'context-sound';
+  | 'odd-sound-out';
 
 export interface EdRuleCard {
   id: string;
@@ -32,6 +31,12 @@ export interface PdfRegularVerb {
   sound: EdSoundKey;
   finalBasePhoneme: string;
   note?: string;
+}
+
+export interface EdIpaOption {
+  id: string;
+  ipa: string;
+  variant: EdAudioVariantKey;
 }
 
 export interface EdAudioOption {
@@ -63,6 +68,8 @@ export interface EdGameExercise {
   promptEs: string;
   sentenceEn?: string;
   sentenceHighlight?: string;
+  sentenceEs?: string;
+  ipaOptions?: EdIpaOption[];
   audioOptions?: EdAudioOption[];
   oddOptions?: EdOddVerbOption[];
   correctAnswer: string;

@@ -8,10 +8,11 @@ import {
   Check,
   CheckCircle2,
   ClipboardCopy,
-  Eye,
   Flame,
   Headphones,
   HelpCircle,
+  Languages,
+  Lock,
   RotateCcw,
   Search,
   Send,
@@ -39,14 +40,13 @@ import { voiceEngine } from '@/lib/voice-engine';
 import { PointingHandCue } from './EditorialIllustrations';
 import { TutorBubble, type TutorMood } from './TutorBubble';
 
-const ED_STORAGE_KEY = 'accento_ed_game_v1';
+const ED_STORAGE_KEY = 'accento_ed_game_v2';
 
 type ConfidenceRating = 'clear' | 'medium' | 'doubt';
 type GuideTab = 'rules' | 'verbs';
 
 interface EdExerciseState {
   solved?: boolean;
-  revealed?: boolean;
   attempts?: number;
   hintLevel?: 0 | 1 | 2 | 3;
   selectedOption?: string;
@@ -126,6 +126,7 @@ export function EdPronunciationGame({
   const [sectionId, setSectionId] = useState<string>(ED_GAME_SECTIONS[0].id);
   const [exerciseIdx, setExerciseIdx] = useState(0);
   const [showSummary, setShowSummary] = useState(false);
+  const [showTranslation, setShowTranslation] = useState(false);
 
   // Collapsible PDF reference drawer
   const [showPdfGuide, setShowPdfGuide] = useState(false);
@@ -137,11 +138,12 @@ export function EdPronunciationGame({
   const [hydrated, setHydrated] = useState(false);
 
   const [tutorMessage, setTutorMessage] = useState(
-    'Analiza el último sonido del verbo base o escucha los audios con calma para distinguir /t/, /d/ e /ɪd/.'
+    'Escucha con atención la terminación del verbo en pasado y elige la respuesta correcta para avanzar.'
   );
   const [tutorMood, setTutorMood] = useState<TutorMood>('neutral');
   const [activeClue, setActiveClue] = useState<string | undefined>(undefined);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [playingOptionId, setPlayingOptionId] = useState<string | null>(null);
 
   const [doubtDraft, setDoubtDraft] = useState('');
   const [tutorLoading, setTutorLoading] = useState(false);
@@ -187,6 +189,11 @@ export function EdPronunciationGame({
   const isSolved = Boolean(exState.solved);
   const hintLevel: 0 | 1 | 2 | 3 = exState.hintLevel ?? 0;
 
+  const firstUnsolvedIdx = useMemo(
+    () => exercises.findIndex((item) => !store.items[item.id]?.solved),
+    [exercises, store.items]
+  );
+
   const updateExerciseState = useCallback(
     (
       exId: string,
@@ -213,17 +220,26 @@ export function EdPronunciationGame({
     lastActivityRef.current = Date.now();
   }, []);
 
-  const speakEnglish = useCallback((phrase: string, slow = false) => {
-    voiceEngine.speak({
-      text: phrase,
-      mode: 'en',
-      targetLang: 'en',
-      slow,
-      muted: false,
-      onStart: () => setIsSpeaking(true),
-      onEnd: () => setIsSpeaking(false),
-    });
-  }, []);
+  const speakEnglish = useCallback(
+    (phrase: string, slow = false, activeOptionId?: string) => {
+      voiceEngine.speak({
+        text: phrase,
+        mode: 'en-gb',
+        targetLang: 'en',
+        slow,
+        muted: false,
+        onStart: () => {
+          setIsSpeaking(true);
+          setPlayingOptionId(activeOptionId ?? null);
+        },
+        onEnd: () => {
+          setIsSpeaking(false);
+          setPlayingOptionId(null);
+        },
+      });
+    },
+    []
+  );
 
   const speakCoach = useCallback(
     (message: string, mood: TutorMood, clue?: string) => {
@@ -243,6 +259,37 @@ export function EdPronunciationGame({
     },
     [voiceMuted]
   );
+
+  // Preload crisp British English audio clips for instant one-tap playback
+  useEffect(() => {
+    if (!hydrated || !exercise || showSummary) return;
+
+    void voiceEngine.preload({
+      text: exercise.spokenEnglish,
+      mode: 'en-gb',
+      targetLang: 'en',
+    });
+
+    if (exercise.kind === 'choose-audio-4' && exercise.audioOptions) {
+      for (const opt of exercise.audioOptions) {
+        void voiceEngine.preload({
+          text: opt.spokenText,
+          mode: 'en-gb',
+          targetLang: 'en',
+        });
+      }
+    }
+
+    if (exercise.kind === 'odd-sound-out' && exercise.oddOptions) {
+      for (const opt of exercise.oddOptions) {
+        void voiceEngine.preload({
+          text: opt.spokenText,
+          mode: 'en-gb',
+          targetLang: 'en',
+        });
+      }
+    }
+  }, [hydrated, exercise, showSummary]);
 
   // Silent automatic coaching every 30s of inactivity — zero timer or countdown shown anywhere
   useEffect(() => {
@@ -292,15 +339,17 @@ export function EdPronunciationGame({
   const navigateToExercise = useCallback(
     (nextSectionId: string, nextIdx: number) => {
       voiceEngine.stop();
+      setPlayingOptionId(null);
       lastActivityRef.current = Date.now();
       setSectionId(nextSectionId);
       setExerciseIdx(nextIdx);
       setShowSummary(false);
+      setShowTranslation(false);
       setDoubtDraft('');
       setTutorMood('neutral');
       setActiveClue(undefined);
       setTutorMessage(
-        'Analiza el último sonido del verbo base o escucha los audios con calma para distinguir /t/, /d/ e /ɪd/.'
+        'Escucha con atención la terminación del verbo en pasado y elige la respuesta correcta para avanzar.'
       );
     },
     []
@@ -315,16 +364,22 @@ export function EdPronunciationGame({
     }));
   };
 
-  const handlePlayAudioOption = (optionId: string, spokenText: string) => {
+  const handleTapAndPlayOption = (optionId: string, spokenText: string) => {
     if (!exercise) return;
     registerActivity();
-    updateExerciseState(exercise.id, (prev) => {
-      const currentListened = prev.listenedOptionIds ?? [];
-      return currentListened.includes(optionId)
-        ? prev
-        : { ...prev, listenedOptionIds: [...currentListened, optionId] };
-    });
-    speakEnglish(spokenText, false);
+    if (!isSolved) {
+      updateExerciseState(exercise.id, (prev) => {
+        const currentListened = prev.listenedOptionIds ?? [];
+        return {
+          ...prev,
+          selectedOption: optionId,
+          listenedOptionIds: currentListened.includes(optionId)
+            ? currentListened
+            : [...currentListened, optionId],
+        };
+      });
+    }
+    speakEnglish(spokenText, false, optionId);
   };
 
   const handleCheckAnswer = () => {
@@ -341,7 +396,6 @@ export function EdPronunciationGame({
         (prev) => ({
           ...prev,
           solved: true,
-          revealed: false,
           attempts: (prev.attempts ?? 0) + 1,
         }),
         (prevStreak) => prevStreak + 1
@@ -378,39 +432,21 @@ export function EdPronunciationGame({
     }
   };
 
-  const handleRevealSolution = () => {
-    if (!exercise) return;
-    registerActivity();
-    updateExerciseState(
-      exercise.id,
-      (prev) => ({
-        ...prev,
-        solved: true,
-        revealed: true,
-        hintLevel: 3,
-        selectedOption: exercise.correctAnswer,
-      }),
-      0
-    );
-    speakCoach(
-      `Explicación guiada: ${exercise.feedbackEs}`,
-      'neutral',
-      `${exercise.past} · ${ED_SOUND_META[exercise.sound].symbol}`
-    );
-  };
-
   const handleResetExercise = () => {
     if (!exercise) return;
+    voiceEngine.stop();
+    setPlayingOptionId(null);
     registerActivity();
     updateExerciseState(exercise.id, (prev) => ({
       confidence: prev.confidence,
       feedbackNote: prev.feedbackNote,
       aiTutorReply: prev.aiTutorReply,
     }));
+    setShowTranslation(false);
     setTutorMood('neutral');
     setActiveClue(undefined);
     setTutorMessage(
-      'Reiniciamos este punto. Escucha o analiza de nuevo la terminación sin afán.'
+      'Reiniciamos este punto. Escucha nuevamente sin afán antes de comprobar.'
     );
   };
 
@@ -499,20 +535,8 @@ export function EdPronunciationGame({
     [store.items]
   );
 
-  const solvedCleanCount = useMemo(
-    () =>
-      ED_GAME_SECTIONS.reduce(
-        (acc, sec) =>
-          acc +
-          sec.exercises.filter(
-            (ex) => store.items[ex.id]?.solved && !store.items[ex.id]?.revealed
-          ).length,
-        0
-      ),
-    [store.items]
-  );
-
   const goNextExercise = () => {
+    if (!isSolved) return;
     if (exerciseIdx + 1 < exercises.length) {
       navigateToExercise(currentSection.id, exerciseIdx + 1);
       return;
@@ -521,7 +545,11 @@ export function EdPronunciationGame({
       (s) => s.id === currentSection.id
     );
     if (secIdx >= 0 && secIdx + 1 < ED_GAME_SECTIONS.length) {
-      navigateToExercise(ED_GAME_SECTIONS[secIdx + 1].id, 0);
+      const targetSection = ED_GAME_SECTIONS[secIdx + 1];
+      const nextUnsolved = targetSection.exercises.findIndex(
+        (ex) => !store.items[ex.id]?.solved
+      );
+      navigateToExercise(targetSection.id, nextUnsolved >= 0 ? nextUnsolved : 0);
     } else {
       setShowSummary(true);
     }
@@ -530,7 +558,7 @@ export function EdPronunciationGame({
   const copySummaryReport = async () => {
     const lines: string[] = [
       'ACCENTO — Juego de Pronunciación: Verbos Regulares (-ed)',
-      `Ejercicios completados: ${solvedCount}/${TOTAL_ED_EXERCISES} (${solvedCleanCount} resueltos de forma autónoma)`,
+      `Ejercicios completados: ${solvedCount}/${TOTAL_ED_EXERCISES}`,
       `Racha actual de aciertos seguidos: ${store.streak}`,
       '',
     ];
@@ -563,13 +591,12 @@ export function EdPronunciationGame({
 
   if (!exercise) return null;
 
-  const isThreeSoundMode =
-    exercise.kind === 'classify-sound' ||
-    exercise.kind === 'listen-ending' ||
-    exercise.kind === 'context-sound';
-
-  const canRevealFallback =
-    !isSolved && ((exState.attempts ?? 0) >= 2 || hintLevel >= 3);
+  const isLastExerciseInSection = exerciseIdx + 1 >= exercises.length;
+  const currentSecIndex = ED_GAME_SECTIONS.findIndex(
+    (s) => s.id === currentSection.id
+  );
+  const hasNextSection =
+    currentSecIndex >= 0 && currentSecIndex + 1 < ED_GAME_SECTIONS.length;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
@@ -668,7 +695,7 @@ export function EdPronunciationGame({
                   className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                     guideTab === tab.id
                       ? 'bg-[#2563EB] text-white'
-                      : 'border border-[#ECE5D8] bg-[#FBF9F5] text-[#475569] hover:border-[#2563EB]/40'
+                      : 'border border-[#ECE5D8] bg-[#FBF9F5] text-[#1E293B] hover:border-[#2563EB]/40'
                   }`}
                 >
                   {tab.label}
@@ -875,8 +902,7 @@ export function EdPronunciationGame({
                 Resumen · Pronunciación -ed ({solvedCount}/{TOTAL_ED_EXERCISES})
               </h2>
               <p className="mt-1 text-sm text-[#475569]">
-                Resueltos de forma autónoma sin ver explicación:{' '}
-                <strong>{solvedCleanCount}</strong> de {TOTAL_ED_EXERCISES}.
+                Todos los modos se centran en comprensión auditiva y pronunciación real en pasado.
               </p>
             </div>
 
@@ -899,11 +925,14 @@ export function EdPronunciationGame({
             </button>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
             {ED_GAME_SECTIONS.map((sec) => {
               const secSolved = sec.exercises.filter(
                 (ex) => store.items[ex.id]?.solved
               ).length;
+              const secFirstUnsolved = sec.exercises.findIndex(
+                (ex) => !store.items[ex.id]?.solved
+              );
               return (
                 <div
                   key={sec.id}
@@ -916,20 +945,26 @@ export function EdPronunciationGame({
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {sec.exercises.map((ex, i) => {
                       const st = store.items[ex.id];
+                      const locked =
+                        secFirstUnsolved !== -1 && i > secFirstUnsolved;
                       return (
                         <button
                           key={ex.id}
                           type="button"
+                          disabled={locked}
                           onClick={() => navigateToExercise(sec.id, i)}
-                          className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                            st?.solved && !st?.revealed
+                          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                            st?.solved
                               ? 'bg-[#ECFDF5] text-[#047857]'
-                              : st?.solved
-                              ? 'bg-[#FFF5E9] text-[#B45309]'
-                              : 'border border-[#ECE5D8] bg-white text-[#475569]'
+                              : locked
+                              ? 'cursor-not-allowed border border-[#ECE5D8] bg-[#F8FAFC] text-[#94A3B8]'
+                              : 'border border-[#ECE5D8] bg-white text-[#1E293B]'
                           }`}
                         >
-                          {ex.numberLabel} · {ex.past}
+                          {locked && <Lock className="h-2.5 w-2.5" />}
+                          <span>
+                            {ex.numberLabel} · {st?.solved ? ex.past : 'Pendiente'}
+                          </span>
                         </button>
                       );
                     })}
@@ -941,8 +976,8 @@ export function EdPronunciationGame({
         </section>
       ) : (
         <>
-          {/* 5 Game Mode Tabs */}
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {/* 4 Listening Game Mode Tabs */}
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {ED_GAME_SECTIONS.map((sec, idx) => {
               const doneInSec = sec.exercises.filter(
                 (ex) => store.items[ex.id]?.solved
@@ -952,7 +987,12 @@ export function EdPronunciationGame({
                 <button
                   key={sec.id}
                   type="button"
-                  onClick={() => navigateToExercise(sec.id, 0)}
+                  onClick={() => {
+                    const firstTodo = sec.exercises.findIndex(
+                      (ex) => !store.items[ex.id]?.solved
+                    );
+                    navigateToExercise(sec.id, firstTodo >= 0 ? firstTodo : 0);
+                  }}
                   className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
                     active
                       ? 'border-[#2563EB] bg-[#2563EB] text-white shadow-xs'
@@ -976,7 +1016,7 @@ export function EdPronunciationGame({
 
           {/* Active Exercise Stage */}
           <main className="mt-4 rounded-3xl border border-[#ECE5D8] bg-white p-5 shadow-xs sm:p-7">
-            {/* Section Title & Exercise Number Pills */}
+            {/* Section Title & Locked/Unlocked Exercise Number Pills */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE2] pb-4">
               <div>
                 <p className="text-xs font-bold text-[#E63946]">
@@ -994,30 +1034,42 @@ export function EdPronunciationGame({
                 {exercises.map((item, idx) => {
                   const st = store.items[item.id];
                   const isCurr = idx === exerciseIdx;
+                  const isLocked =
+                    firstUnsolvedIdx !== -1 && idx > firstUnsolvedIdx;
                   return (
                     <button
                       key={item.id}
                       type="button"
+                      disabled={isLocked}
                       onClick={() => navigateToExercise(currentSection.id, idx)}
-                      className={`inline-flex h-8 min-w-[2.4rem] items-center justify-center rounded-xl border px-2 text-xs font-bold transition ${
+                      aria-label={
+                        isLocked
+                          ? `Reto ${item.numberLabel} bloqueado hasta resolver el anterior`
+                          : `Ir al reto ${item.numberLabel}`
+                      }
+                      className={`inline-flex h-8 min-w-[2.5rem] items-center justify-center gap-0.5 rounded-xl border px-2 text-xs font-bold transition ${
                         isCurr
                           ? 'border-[#E63946] bg-[#FEF2F2] text-[#E63946]'
                           : st?.solved
                           ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#047857]'
+                          : isLocked
+                          ? 'cursor-not-allowed border-[#ECE5D8] bg-[#F8FAFC] text-[#94A3B8]'
                           : 'border-[#ECE5D8] bg-[#FBF9F5] text-[#475569] hover:border-[#2563EB]/40'
                       }`}
                     >
                       {st?.solved && !isCurr ? (
-                        <Check className="mr-0.5 h-3 w-3" />
+                        <Check className="h-3 w-3" />
+                      ) : isLocked ? (
+                        <Lock className="h-3 w-3" />
                       ) : null}
-                      {item.numberLabel}
+                      <span>{item.numberLabel}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Automatic Silent Coaching Bubble (NO help button, NO stopwatch UI) */}
+            {/* Automatic Silent Coaching Bubble (NO manual help button, NO stopwatch UI) */}
             <div className="mt-5 space-y-3">
               <TutorBubble
                 message={tutorMessage}
@@ -1026,20 +1078,7 @@ export function EdPronunciationGame({
                 clueLabel={activeClue}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  {canRevealFallback && (
-                    <button
-                      type="button"
-                      onClick={handleRevealSolution}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#475569] transition hover:border-[#1E293B]"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      <span>Ver explicación guiada</span>
-                    </button>
-                  )}
-                </div>
-
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleResetExercise}
@@ -1052,13 +1091,13 @@ export function EdPronunciationGame({
             </div>
 
             {/* Question Card */}
-            <div className="mt-5 rounded-3xl border border-[#ECE5D8] bg-[#FBF9F5] p-5 sm:p-6">
+            <div className="mt-4 rounded-3xl border border-[#ECE5D8] bg-[#FBF9F5] p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-[#1E293B] shadow-2xs">
                   Reto {exercise.numberLabel}
                 </span>
 
-                {exercise.kind === 'listen-ending' ? (
+                {exercise.kind === 'listen-ipa' ? (
                   <span className="rounded-full border border-[#ECE5D8] bg-white px-3 py-1 text-xs font-medium text-[#475569]">
                     Significado: <strong>{exercise.pastEs}</strong> (
                     {exercise.meaningEs})
@@ -1075,74 +1114,7 @@ export function EdPronunciationGame({
                 {exercise.promptEs}
               </p>
 
-              {/* MODE 1: CLASSIFY SOUND — Verb Header */}
-              {exercise.kind === 'classify-sound' && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ECE5D8] bg-white p-4">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-wide text-[#64748B]">
-                      Verbo regular del listado
-                    </span>
-                    <p className="mt-0.5 text-2xl font-extrabold text-[#1E293B]">
-                      {exercise.infinitive} →{' '}
-                      <span className="text-[#2563EB]">{exercise.past}</span>
-                    </p>
-                  </div>
-
-                  {isSolved && (
-                    <button
-                      type="button"
-                      onClick={() => speakEnglish(exercise.spokenEnglish)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3.5 py-2 text-xs font-bold text-[#2563EB] transition hover:bg-white"
-                    >
-                      <Volume2 className="h-4 w-4" />
-                      <span>Escuchar pronunciación</span>
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {/* MODE 2: LISTEN ENDING — Audio Player (Verb hidden until solved) */}
-              {exercise.kind === 'listen-ending' && (
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#2563EB]/25 bg-white p-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      registerActivity();
-                      speakEnglish(exercise.spokenEnglish, false);
-                    }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1D4ED8]"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                    <span>Escuchar verbo</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      registerActivity();
-                      speakEnglish(exercise.spokenEnglish, true);
-                    }}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#2563EB] transition hover:bg-white"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                    <span>Escuchar despacio</span>
-                  </button>
-
-                  {isSolved ? (
-                    <p className="w-full pt-1 text-sm font-bold text-[#047857]">
-                      Palabra del audio: {exercise.infinitive} →{' '}
-                      <span className="underline">{exercise.past}</span> (
-                      {ED_SOUND_META[exercise.sound].symbol})
-                    </p>
-                  ) : (
-                    <p className="w-full text-xs text-[#64748B]">
-                      La escritura del verbo aparecerá cuando compruebes tu respuesta.
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* MODE 5: CONTEXT SOUND — Sentence Stage + Audio */}
+              {/* MODE 1: CONTEXT SOUND + TRANSLATE BUTTON */}
               {exercise.kind === 'context-sound' && exercise.sentenceEn && (
                 <div className="mt-4 space-y-3 rounded-2xl border border-[#2563EB]/25 bg-white p-4 sm:p-5">
                   <p className="text-lg font-bold text-[#1E293B] sm:text-xl">
@@ -1151,35 +1123,74 @@ export function EdPronunciationGame({
                       exercise.sentenceHighlight
                     )}
                   </p>
+
+                  {showTranslation && exercise.sentenceEs && (
+                    <div className="rounded-xl border border-[#10B981]/30 bg-[#ECFDF5]/70 px-3.5 py-2.5 text-sm font-medium text-[#065F46]">
+                      <span className="font-bold">Traducción:</span>{' '}
+                      {exercise.sentenceEs}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         registerActivity();
-                        speakEnglish(exercise.spokenEnglish, false);
+                        speakEnglish(exercise.spokenEnglish, false, 'ctx-normal');
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1D4ED8]"
                     >
-                      <Volume2 className="h-4 w-4" />
+                      <Volume2
+                        className={`h-4 w-4 ${
+                          playingOptionId === 'ctx-normal' ? 'animate-pulse' : ''
+                        }`}
+                      />
                       <span>Escuchar oración</span>
                     </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         registerActivity();
-                        speakEnglish(exercise.spokenEnglish, true);
+                        speakEnglish(exercise.spokenEnglish, true, 'ctx-slow');
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#2563EB] transition hover:bg-white"
                     >
-                      <Volume2 className="h-4 w-4" />
+                      <Volume2
+                        className={`h-4 w-4 ${
+                          playingOptionId === 'ctx-slow' ? 'animate-pulse' : ''
+                        }`}
+                      />
                       <span>Escuchar despacio</span>
                     </button>
+
+                    {exercise.sentenceEs && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          registerActivity();
+                          setShowTranslation((prev) => !prev);
+                        }}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition ${
+                          showTranslation
+                            ? 'border-[#059669] bg-[#ECFDF5] text-[#047857]'
+                            : 'border-[#ECE5D8] bg-[#FBF9F5] text-[#1E293B] hover:border-[#059669]/45 hover:text-[#047857]'
+                        }`}
+                      >
+                        <Languages className="h-4 w-4" />
+                        <span>
+                          {showTranslation
+                            ? 'Ocultar traducción'
+                            : 'Traducir oración'}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
 
-              {/* 3 SOUND CARDS (Modes 1, 2 & 5) */}
-              {isThreeSoundMode && (
+              {/* 3 SOUND CARDS FOR MODE 1 */}
+              {exercise.kind === 'context-sound' && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   {ED_THREE_CHOICES.map((soundKey) => {
                     const meta = ED_SOUND_META[soundKey];
@@ -1223,7 +1234,114 @@ export function EdPronunciationGame({
                 </div>
               )}
 
-              {/* MODE 3: CHOOSE FROM 4 AUDIO VARIANTS (/t/, /d/, /ɪd/, /ed/) */}
+              {/* MODE 2: LISTEN & CHOOSE IPA TRANSCRIPTION (4 OPTIONS: /t/, /d/, /ɪd/, /ed/) */}
+              {exercise.kind === 'listen-ipa' && exercise.ipaOptions && (
+                <div className="mt-4 space-y-4">
+                  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#2563EB]/25 bg-white p-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        registerActivity();
+                        speakEnglish(exercise.spokenEnglish, false, 'm2-normal');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+                    >
+                      <Volume2
+                        className={`h-4 w-4 ${
+                          playingOptionId === 'm2-normal' ? 'animate-pulse' : ''
+                        }`}
+                      />
+                      <span>Escuchar verbo</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        registerActivity();
+                        speakEnglish(exercise.spokenEnglish, true, 'm2-slow');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-4 py-2 text-xs font-bold text-[#2563EB] transition hover:bg-white"
+                    >
+                      <Volume2
+                        className={`h-4 w-4 ${
+                          playingOptionId === 'm2-slow' ? 'animate-pulse' : ''
+                        }`}
+                      />
+                      <span>Escuchar despacio</span>
+                    </button>
+
+                    {isSolved ? (
+                      <p className="w-full pt-1 text-sm font-bold text-[#047857]">
+                        Verbo del audio: {exercise.infinitive} →{' '}
+                        <span className="underline">{exercise.past}</span> (
+                        {ED_SOUND_META[exercise.sound].symbol})
+                      </p>
+                    ) : (
+                      <p className="w-full text-xs text-[#64748B]">
+                        Escucha el verbo y elige cuál de las cuatro transcripciones fonéticas coincide con su pronunciación real.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {exercise.ipaOptions.map((opt) => {
+                      const selected = exState.selectedOption === opt.id;
+                      const isRightOpt =
+                        isSolved && opt.id === exercise.correctAnswer;
+                      const variantMeta = ED_SOUND_META[opt.variant];
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={isSolved}
+                          onClick={() => handleSelectOption(opt.id)}
+                          className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                            isRightOpt
+                              ? 'border-[#10B981] bg-[#ECFDF5] text-[#047857]'
+                              : selected
+                              ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1E293B] shadow-xs'
+                              : 'border-[#ECE5D8] bg-white text-[#1E293B] hover:border-[#2563EB]/45'
+                          }`}
+                        >
+                          <div>
+                            <span className="font-mono text-2xl font-extrabold tracking-tight text-[#1E293B]">
+                              {opt.ipa}
+                            </span>
+                            {isSolved ? (
+                              <div className="mt-1 flex items-center gap-1.5">
+                                <span
+                                  className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${variantMeta.badgeClass}`}
+                                >
+                                  {variantMeta.symbol}
+                                </span>
+                                <span className="text-xs text-[#475569]">
+                                  {variantMeta.shortLabel}
+                                </span>
+                              </div>
+                            ) : (
+                              <p className="mt-1 text-xs text-[#64748B]">
+                                {selected
+                                  ? 'Transcripción seleccionada'
+                                  : 'Toca para elegir esta transcripción'}
+                              </p>
+                            )}
+                          </div>
+
+                          {selected && !isSolved && (
+                            <PointingHandCue className="h-5 w-5 shrink-0" />
+                          )}
+                          {isRightOpt && (
+                            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* MODE 3: 1-TAP PLAY & SELECT AUDIO OPTION (/t/, /d/, /ɪd/, /ed/) */}
               {exercise.kind === 'choose-audio-4' && exercise.audioOptions && (
                 <div className="mt-4 space-y-4">
                   <div className="rounded-2xl border border-[#ECE5D8] bg-white p-4">
@@ -1246,31 +1364,25 @@ export function EdPronunciationGame({
                       const listened = (
                         exState.listenedOptionIds ?? []
                       ).includes(opt.id);
+                      const isPlayingThis = playingOptionId === opt.id;
                       const isRightOpt =
                         isSolved && opt.id === exercise.correctAnswer;
                       const variantMeta = ED_SOUND_META[opt.variant];
 
                       return (
-                        <div
+                        <button
                           key={opt.id}
-                          role="button"
-                          tabIndex={isSolved ? -1 : 0}
-                          onClick={() => handleSelectOption(opt.id)}
-                          onKeyDown={(e) => {
-                            if (
-                              !isSolved &&
-                              (e.key === 'Enter' || e.key === ' ')
-                            ) {
-                              e.preventDefault();
-                              handleSelectOption(opt.id);
-                            }
-                          }}
-                          className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition ${
+                          type="button"
+                          onClick={() =>
+                            handleTapAndPlayOption(opt.id, opt.spokenText)
+                          }
+                          aria-pressed={selected}
+                          className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
                             isRightOpt
                               ? 'border-[#10B981] bg-[#ECFDF5]'
                               : selected
-                              ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs'
-                              : 'cursor-pointer border-[#ECE5D8] bg-white hover:border-[#2563EB]/45'
+                              ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
+                              : 'border-[#ECE5D8] bg-white hover:border-[#2563EB]/45'
                           }`}
                         >
                           <div>
@@ -1278,9 +1390,14 @@ export function EdPronunciationGame({
                               <span className="text-base font-extrabold text-[#1E293B]">
                                 {opt.slotLabel}
                               </span>
-                              {listened && !isSolved && (
+                              {listened && !isSolved && !isPlayingThis && (
                                 <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-bold text-[#475569]">
                                   Escuchado
+                                </span>
+                              )}
+                              {isPlayingThis && (
+                                <span className="rounded-full bg-[#2563EB] px-2 py-0.5 text-[10px] font-bold text-white">
+                                  Reproduciendo...
                                 </span>
                               )}
                               {isSolved && (
@@ -1293,26 +1410,27 @@ export function EdPronunciationGame({
                             </div>
                             <p className="mt-1 text-xs text-[#64748B]">
                               {isSolved
-                                ? variantMeta.shortLabel
+                                ? `${variantMeta.shortLabel} · Toca para volver a oír`
                                 : selected
-                                ? 'Opción seleccionada'
-                                : 'Toca para elegir este audio'}
+                                ? 'Seleccionado · Toca de nuevo para repetir'
+                                : 'Toca para escuchar y seleccionar'}
                             </p>
                           </div>
 
                           <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handlePlayAudioOption(opt.id, opt.spokenText);
-                              }}
-                              aria-label={`Escuchar ${opt.slotLabel}`}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#2563EB] transition hover:bg-white"
+                            <span
+                              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                                isPlayingThis
+                                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                                  : 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#2563EB]'
+                              }`}
                             >
-                              <Volume2 className="h-3.5 w-3.5" />
-                              <span>Escuchar</span>
-                            </button>
+                              <Volume2
+                                className={`h-4 w-4 ${
+                                  isPlayingThis ? 'animate-pulse' : ''
+                                }`}
+                              />
+                            </span>
 
                             {selected && !isSolved && (
                               <PointingHandCue className="h-5 w-5 shrink-0" />
@@ -1321,43 +1439,37 @@ export function EdPronunciationGame({
                               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
                             )}
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
                 </div>
               )}
 
-              {/* MODE 4: ODD SOUND OUT */}
+              {/* MODE 4: ODD SOUND OUT (1-TAP PLAY & SELECT) */}
               {exercise.kind === 'odd-sound-out' && exercise.oddOptions && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {exercise.oddOptions.map((opt) => {
                     const selected = exState.selectedOption === opt.id;
+                    const isPlayingThis = playingOptionId === opt.id;
                     const isRightOpt =
                       isSolved && opt.id === exercise.correctAnswer;
                     const soundMeta = ED_SOUND_META[opt.sound];
 
                     return (
-                      <div
+                      <button
                         key={opt.id}
-                        role="button"
-                        tabIndex={isSolved ? -1 : 0}
-                        onClick={() => handleSelectOption(opt.id)}
-                        onKeyDown={(e) => {
-                          if (
-                            !isSolved &&
-                            (e.key === 'Enter' || e.key === ' ')
-                          ) {
-                            e.preventDefault();
-                            handleSelectOption(opt.id);
-                          }
-                        }}
-                        className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition ${
+                        type="button"
+                        onClick={() =>
+                          handleTapAndPlayOption(opt.id, opt.spokenText)
+                        }
+                        aria-pressed={selected}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition active:scale-[0.99] ${
                           isRightOpt
                             ? 'border-[#10B981] bg-[#ECFDF5]'
                             : selected
-                            ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs'
-                            : 'cursor-pointer border-[#ECE5D8] bg-white hover:border-[#2563EB]/45'
+                            ? 'border-[#2563EB] bg-[#EFF6FF] shadow-xs ring-2 ring-[#2563EB]/20'
+                            : 'border-[#ECE5D8] bg-white hover:border-[#2563EB]/45'
                         }`}
                       >
                         <div>
@@ -1379,19 +1491,19 @@ export function EdPronunciationGame({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              registerActivity();
-                              speakEnglish(opt.spokenText, false);
-                            }}
-                            aria-label={`Escuchar ${opt.past}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#2563EB] transition hover:bg-white"
+                          <span
+                            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+                              isPlayingThis
+                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                                : 'border-[#2563EB]/30 bg-[#EFF6FF] text-[#2563EB]'
+                            }`}
                           >
-                            <Volume2 className="h-3.5 w-3.5" />
-                            <span>Escuchar</span>
-                          </button>
+                            <Volume2
+                              className={`h-4 w-4 ${
+                                isPlayingThis ? 'animate-pulse' : ''
+                              }`}
+                            />
+                          </span>
 
                           {selected && !isSolved && (
                             <PointingHandCue className="h-5 w-5 shrink-0" />
@@ -1400,13 +1512,13 @@ export function EdPronunciationGame({
                             <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" />
                           )}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               )}
 
-              {/* Check / Next Action Bar */}
+              {/* Check / Next Action Bar (Cannot advance until solved correctly) */}
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 {!isSolved ? (
                   <button
@@ -1425,9 +1537,11 @@ export function EdPronunciationGame({
                     className="inline-flex items-center gap-2 rounded-full bg-[#059669] px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#047857]"
                   >
                     <span>
-                      {exerciseIdx + 1 < exercises.length
+                      {!isLastExerciseInSection
                         ? 'Siguiente ejercicio'
-                        : 'Ir al siguiente modo'}
+                        : hasNextSection
+                        ? 'Ir al siguiente modo'
+                        : 'Ver resumen final'}
                     </span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
