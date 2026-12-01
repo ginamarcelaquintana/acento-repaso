@@ -9,7 +9,8 @@ export type StudyMode =
   | 'tarjetas'
   | 'taller'
   | 'hora'
-  | 'participios';
+  | 'participios'
+  | 'ed-game';
 
 export type VoiceMode = 'es-CO' | 'en' | 'fr' | 'mixed-en' | 'mixed-fr';
 

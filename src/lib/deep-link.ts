@@ -32,12 +32,20 @@ export function parseDeepLinkParams(searchParams: URLSearchParams): ParsedDeepLi
     rawMode === 'tarjetas' ||
     rawMode === 'taller' ||
     rawMode === 'hora' ||
-    rawMode === 'participios'
+    rawMode === 'participios' ||
+    rawMode === 'ed-game'
       ? rawMode
       : undefined;
 
   if (rawMode === 'participe' || rawMode === 'participio') {
     mode = 'participios';
+  } else if (
+    rawMode === 'ed' ||
+    rawMode === 'pronunciacion-ed' ||
+    rawMode === 'verbos-ed' ||
+    rawMode === 'regular-verbs'
+  ) {
+    mode = 'ed-game';
   }
 
   if (rawSheet === 'hora' || rawSheet === 'telling-time') {
@@ -48,6 +56,12 @@ export function parseDeepLinkParams(searchParams: URLSearchParams): ParsedDeepLi
     rawSheet === 'participe-passe'
   ) {
     mode = 'participios';
+  } else if (
+    rawSheet === 'ed-game' ||
+    rawSheet === 'ed' ||
+    rawSheet === 'regular-verbs'
+  ) {
+    mode = 'ed-game';
   }
 
   const sheet: 'pdf1' | 'pdf2' | undefined =
@@ -112,6 +126,17 @@ export function buildTimeWorkshopLink(fromEnglishTech = true): string {
 export function buildParticipeWorkshopLink(fromEnglishTech = true): string {
   const params = new URLSearchParams();
   params.set('mode', 'participios');
+  if (fromEnglishTech) {
+    params.set('from', 'englishtech');
+  }
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : '';
+  return `${origin}/?${params.toString()}`;
+}
+
+export function buildEdPronunciationLink(fromEnglishTech = true): string {
+  const params = new URLSearchParams();
+  params.set('mode', 'ed-game');
   if (fromEnglishTech) {
     params.set('from', 'englishtech');
   }

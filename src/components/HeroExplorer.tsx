@@ -7,6 +7,7 @@ import {
   BookOpen,
   ClipboardCheck,
   Clock,
+  Headphones,
   Layers,
   MessageCircle,
   Search,
@@ -27,6 +28,7 @@ interface HeroExplorerProps {
   onSearchChange: (q: string) => void;
   onSelectTrack: (lang: Language, level?: Level) => void;
   onOpenTopic: (topic: Topic, mode: StudyMode) => void;
+  onOpenEdGame: () => void;
   onOpenParticipios: () => void;
   onOpenHora: () => void;
   onOpenTaller: (sheet: WorkshopSheetId) => void;
@@ -42,6 +44,7 @@ export function HeroExplorer({
   onSearchChange,
   onSelectTrack,
   onOpenTopic,
+  onOpenEdGame,
   onOpenParticipios,
   onOpenHora,
   onOpenTaller,
@@ -249,7 +252,33 @@ export function HeroExplorer({
       </div>
 
       {/* Guided Workshops Spotlight Grid */}
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {/* Regular Past -ed Pronunciation Game (English Level I) */}
+        <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#2563EB]/30 bg-white p-5 shadow-xs sm:p-6">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#2563EB]">
+              <Headphones className="h-3.5 w-3.5" />
+              Inglés Nivel I · 5 modos (50 ejercicios)
+            </span>
+            <h2 className="font-display mt-1.5 text-lg font-extrabold text-[#1E293B]">
+              Pronunciación de Verbos Regulares (-ed)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Distingue /t/, /d/ e /ɪd/, compara 4 audios por verbo, atrapa al intruso y practica en contexto con guía progresiva paso a paso.
+            </p>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={onOpenEdGame}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+            >
+              <span>Jugar Sonidos -ed</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
         {/* Participe Passé · Francés A1 Workshop */}
         <div className="flex flex-col justify-between gap-4 rounded-3xl border border-[#E63946]/30 bg-white p-5 shadow-xs sm:p-6">
           <div>

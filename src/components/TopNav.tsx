@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   Clock,
   GraduationCap,
+  Headphones,
   Layers,
   MessageCircle,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import {
 interface TopNavProps {
   fromEnglishTech: boolean;
   onGoHome: () => void;
+  onOpenEdGame: () => void;
   onOpenParticipios: () => void;
   onOpenHora: () => void;
   onOpenTaller: () => void;
@@ -24,6 +26,7 @@ interface TopNavProps {
 export function TopNav({
   fromEnglishTech,
   onGoHome,
+  onOpenEdGame,
   onOpenParticipios,
   onOpenHora,
   onOpenTaller,
@@ -65,6 +68,15 @@ export function TopNav({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenEdGame}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3.5 py-2 text-xs font-bold text-[#2563EB] shadow-xs transition hover:border-[#2563EB] hover:bg-white active:translate-y-[1px]"
+          >
+            <Headphones className="h-3.5 w-3.5" />
+            <span>Sonidos -ed</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenParticipios}
