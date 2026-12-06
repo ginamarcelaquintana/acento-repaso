@@ -10,11 +10,13 @@ import {
   Headphones,
   Layers,
   MessageCircle,
+  Sparkles,
 } from 'lucide-react';
 
 interface TopNavProps {
   fromEnglishTech: boolean;
   onGoHome: () => void;
+  onOpenWasWere: () => void;
   onOpenEdGame: () => void;
   onOpenParticipios: () => void;
   onOpenHora: () => void;
@@ -26,6 +28,7 @@ interface TopNavProps {
 export function TopNav({
   fromEnglishTech,
   onGoHome,
+  onOpenWasWere,
   onOpenEdGame,
   onOpenParticipios,
   onOpenHora,
@@ -68,6 +71,15 @@ export function TopNav({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenWasWere}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#FFFBEB] px-3.5 py-2 text-xs font-bold text-[#B45309] shadow-xs transition hover:border-[#F59E0B] hover:bg-white active:translate-y-[1px]"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Was / Were</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenEdGame}

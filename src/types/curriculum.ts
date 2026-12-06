@@ -10,7 +10,8 @@ export type StudyMode =
   | 'taller'
   | 'hora'
   | 'participios'
-  | 'ed-game';
+  | 'ed-game'
+  | 'was-were';
 
 export type VoiceMode = 'es-CO' | 'en' | 'en-gb' | 'fr' | 'mixed-en' | 'mixed-fr';
 

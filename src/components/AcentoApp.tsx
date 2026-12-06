@@ -41,6 +41,7 @@ import { TellingTimeWorkshop } from './TellingTimeWorkshop';
 import { TopNav } from './TopNav';
 import { TopicCatalog } from './TopicCatalog';
 import { TutorHelpDrawer } from './TutorHelpDrawer';
+import { WasWereGame } from './WasWereGame';
 
 type ActiveView =
   | { kind: 'home' }
@@ -56,6 +57,7 @@ type ActiveView =
   | { kind: 'hora' }
   | { kind: 'participios' }
   | { kind: 'ed-game' }
+  | { kind: 'was-were' }
   | { kind: 'simulacro-setup'; preselectedTopic?: Topic }
   | { kind: 'simulacro-run'; config: SimulacroConfig };
 
@@ -96,6 +98,9 @@ export function AcentoApp() {
     }
     if (initialDeepLink.mode === 'ed-game') {
       return { kind: 'ed-game' };
+    }
+    if (initialDeepLink.mode === 'was-were') {
+      return { kind: 'was-were' };
     }
     return { kind: 'home' };
   });
@@ -139,6 +144,8 @@ export function AcentoApp() {
       setView({ kind: 'participios' });
     } else if (mode === 'ed-game') {
       setView({ kind: 'ed-game' });
+    } else if (mode === 'was-were') {
+      setView({ kind: 'was-were' });
     } else if (mode === 'taller') {
       setView({ kind: 'taller', initialSheet: 'pdf1' });
     } else {
@@ -224,6 +231,11 @@ export function AcentoApp() {
           setView({ kind: 'home' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onOpenWasWere={() => {
+          voiceEngine.stop();
+          setView({ kind: 'was-were' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onOpenEdGame={() => {
           voiceEngine.stop();
           setView({ kind: 'ed-game' });
@@ -262,6 +274,11 @@ export function AcentoApp() {
               onSearchChange={setSearchQuery}
               onSelectTrack={handleSelectTrack}
               onOpenTopic={openTopicWithMode}
+              onOpenWasWere={() => {
+                voiceEngine.stop();
+                setView({ kind: 'was-were' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onOpenEdGame={() => {
                 voiceEngine.stop();
                 setView({ kind: 'ed-game' });
@@ -406,6 +423,17 @@ export function AcentoApp() {
 
         {view.kind === 'ed-game' && (
           <EdPronunciationGame
+            voiceMuted={progress.voiceMuted}
+            onBack={() => {
+              voiceEngine.stop();
+              setView({ kind: 'home' });
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {view.kind === 'was-were' && (
+          <WasWereGame
             voiceMuted={progress.voiceMuted}
             onBack={() => {
               voiceEngine.stop();
