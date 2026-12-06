@@ -260,13 +260,13 @@ export function HeroExplorer({
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B45309]">
               <Sparkles className="h-3.5 w-3.5" />
-              Inglés Nivel I · 3 categorías (30 ejercicios)
+              Inglés Nivel I · 4 categorías (40 ejercicios)
             </span>
             <h2 className="font-display mt-1.5 text-lg font-extrabold text-[#1E293B]">
-              Juego de Was &amp; Were (Afirmativa, Negativa e Interrogativa)
+              Juego de Was &amp; Were (Afirmativa, Negativa, Interrogativa y Errores)
             </h2>
             <p className="mt-0.5 text-xs text-[#64748B]">
-              Identifica was y were con pronombres y sujetos compuestos (&ldquo;Roberto, María and José&rdquo;, &ldquo;You and I&rdquo;), practica negativa e interrogativa con fotos reales, pistas de audio y ayuda progresiva automática.
+              Practica únicamente el pasado de TO BE (ser o estar) con pronombres y sujetos compuestos, ordena oraciones en sus 3 formas, escucha audios, observa fotos reales y caza errores frecuentes.
             </p>
           </div>
           <div>

@@ -1,4 +1,8 @@
-export type WasWereCategoryId = 'afirmativa' | 'negativa' | 'interrogativa';
+export type WasWereCategoryId =
+  | 'afirmativa'
+  | 'negativa'
+  | 'interrogativa'
+  | 'errores';
 
 export type WasWereExerciseKind =
   | 'subject-choice'
@@ -6,7 +10,8 @@ export type WasWereExerciseKind =
   | 'audio-choice'
   | 'transform-type'
   | 'word-order'
-  | 'audio-short-answer';
+  | 'audio-short-answer'
+  | 'error-spot';
 
 export interface WasWereOption {
   id: string;
@@ -58,6 +63,8 @@ export interface WasWereExercise {
   spokenEnglish: string;
   progressiveHints: [string, string, string];
   feedbackEs: string;
+  correctedSentence?: string;
+  errorCategoryLabel?: string;
 }
 
 export interface WasWereSection {

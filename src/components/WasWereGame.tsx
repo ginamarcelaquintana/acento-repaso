@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -36,7 +37,7 @@ import {
 import { voiceEngine } from '@/lib/voice-engine';
 import { TutorBubble, type TutorMood } from './TutorBubble';
 
-const WAS_WERE_STORAGE_KEY = 'accento_was_were_v1';
+const WAS_WERE_STORAGE_KEY = 'accento_was_were_v2';
 
 type ConfidenceRating = 'clear' | 'medium' | 'doubt';
 
@@ -406,7 +407,9 @@ export function WasWereGame({
         exercise.kind === 'transform-type'
           ? 'Escribe primero la forma negativa en el cuadro antes de comprobar.'
           : exercise.kind === 'word-order'
-            ? 'Toca las palabras en orden para armar la pregunta antes de comprobar.'
+            ? exercise.sectionId === 'interrogativa'
+              ? 'Toca las palabras en orden para armar la pregunta antes de comprobar.'
+              : 'Toca las palabras en orden para armar la oración antes de comprobar.'
             : 'Elige una de las opciones antes de comprobar tu respuesta.',
         'coaching'
       );
@@ -570,7 +573,10 @@ export function WasWereGame({
       const nextEx = exercises[exerciseIdx + 1];
       return {
         label: 'Siguiente ejercicio',
-        subLabel: `Punto ${nextEx.numberLabel} · Sujeto: ${nextEx.subjectLabel}`,
+        subLabel:
+          nextEx.kind === 'error-spot'
+            ? `Punto ${nextEx.numberLabel} · Identifica la oración con error`
+            : `Punto ${nextEx.numberLabel} · Sujeto: ${nextEx.subjectLabel}`,
         go: () => navigateToExercise(currentSection.id, exerciseIdx + 1),
       };
     }
@@ -643,7 +649,8 @@ export function WasWereGame({
     exercise.kind === 'subject-choice' ||
     exercise.kind === 'image-choice' ||
     exercise.kind === 'audio-choice' ||
-    exercise.kind === 'audio-short-answer';
+    exercise.kind === 'audio-short-answer' ||
+    exercise.kind === 'error-spot';
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
@@ -767,7 +774,7 @@ export function WasWereGame({
             ))}
           </div>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
             {WAS_WERE_STRUCTURE_RULES.map((rule) => (
               <div
                 key={rule.id}
@@ -834,7 +841,7 @@ export function WasWereGame({
             </div>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WAS_WERE_SECTIONS.map((sec) => {
               const done = sec.exercises.filter(
                 (ex) => store.items[ex.id]?.solved
@@ -884,7 +891,7 @@ export function WasWereGame({
       ) : (
         <>
           {/* Category Tabs */}
-          <div className="mb-4 grid gap-2.5 sm:grid-cols-3">
+          <div className="mb-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {WAS_WERE_SECTIONS.map((sec) => {
               const isActive = sec.id === currentSection.id;
               const doneInSec = sec.exercises.filter(
@@ -980,13 +987,27 @@ export function WasWereGame({
                 <span className="rounded-full bg-[#1E293B] px-3 py-1 text-xs font-extrabold text-white">
                   Ejercicio {exercise.numberLabel}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
-                  Sujeto: {exercise.subjectLabel}
-                </span>
-                {(isSolved || hintLevel >= 2) && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/35 bg-[#FFFBEB] px-3 py-1 text-xs font-bold text-[#B45309]">
-                    Pronombre: {exercise.pronounEquivalent}
+                {exercise.kind === 'error-spot' && !isSolved ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#F43F5E]/35 bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#E11D48]">
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    Caza el error (1 de 4)
                   </span>
+                ) : (
+                  <>
+                    {exercise.errorCategoryLabel && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F43F5E]/35 bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#E11D48]">
+                        Forma: {exercise.errorCategoryLabel}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#2563EB]/30 bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                      Sujeto: {exercise.subjectLabel}
+                    </span>
+                    {(isSolved || hintLevel >= 2) && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F59E0B]/35 bg-[#FFFBEB] px-3 py-1 text-xs font-bold text-[#B45309]">
+                        Pronombre: {exercise.pronounEquivalent}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -1090,7 +1111,7 @@ export function WasWereGame({
                 </div>
               )}
 
-            {/* Option Cards (subject-choice / image-choice / audio-choice / audio-short-answer) */}
+            {/* Option Cards (subject-choice / image-choice / audio-choice / audio-short-answer / error-spot) */}
             {isChoiceKind && exercise.options && (
               <div
                 className={`mt-4 grid gap-3 ${
@@ -1102,6 +1123,8 @@ export function WasWereGame({
                   const isCorrectOpt =
                     isSolved &&
                     matchesWasWereAnswer(opt.id, exercise.acceptedAnswers, true);
+                  const isErrorSpotMatch =
+                    isCorrectOpt && exercise.kind === 'error-spot';
                   return (
                     <button
                       key={opt.id}
@@ -1115,36 +1138,60 @@ export function WasWereGame({
                         }));
                       }}
                       className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition ${
-                        isCorrectOpt
-                          ? 'border-[#10B981] bg-[#ECFDF5] text-[#065F46]'
-                          : selected
-                            ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1E3A8A] shadow-xs'
-                            : 'border-[#ECE5D8] bg-white text-[#1E293B] hover:border-[#2563EB]/50'
+                        isErrorSpotMatch
+                          ? 'border-[#E11D48] bg-[#FFF1F2] text-[#9F1239]'
+                          : isCorrectOpt
+                            ? 'border-[#10B981] bg-[#ECFDF5] text-[#065F46]'
+                            : selected
+                              ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1E3A8A] shadow-xs'
+                              : 'border-[#ECE5D8] bg-white text-[#1E293B] hover:border-[#2563EB]/50'
                       }`}
                     >
-                      <div>
-                        <span className="block text-sm font-extrabold sm:text-base">
-                          {opt.label}
-                        </span>
-                        {opt.subLabel && (
-                          <span className="mt-0.5 block text-xs text-[#64748B]">
-                            {opt.subLabel}
+                      <div className="flex items-center gap-3">
+                        {exercise.kind === 'error-spot' && (
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
+                              isErrorSpotMatch
+                                ? 'bg-[#E11D48] text-white'
+                                : selected
+                                  ? 'bg-[#2563EB] text-white'
+                                  : 'bg-[#FAF7F2] text-[#475569] border border-[#E6DEC8]'
+                            }`}
+                          >
+                            {opt.id.toUpperCase()}
                           </span>
                         )}
+                        <div>
+                          <span className="block text-sm font-extrabold sm:text-base">
+                            {opt.label}
+                          </span>
+                          {opt.subLabel && (
+                            <span className="mt-0.5 block text-xs text-[#64748B]">
+                              {opt.subLabel}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold ${
-                          isCorrectOpt
-                            ? 'border-[#10B981] bg-[#10B981] text-white'
-                            : selected
-                              ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                              : 'border-[#CBD5E1]'
-                        }`}
-                      >
-                        {(selected || isCorrectOpt) && (
-                          <Check className="h-3.5 w-3.5" />
-                        )}
-                      </span>
+                      {isErrorSpotMatch ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E11D48] px-2.5 py-1 text-[11px] font-extrabold text-white">
+                          <AlertTriangle className="h-3 w-3" />
+                          Error detectado
+                        </span>
+                      ) : (
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold ${
+                            isCorrectOpt
+                              ? 'border-[#10B981] bg-[#10B981] text-white'
+                              : selected
+                                ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                                : 'border-[#CBD5E1]'
+                          }`}
+                        >
+                          {(selected || isCorrectOpt) && (
+                            <Check className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
@@ -1230,7 +1277,11 @@ export function WasWereGame({
               <div className="mt-4 space-y-4">
                 <div className="min-h-[68px] rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-[#FAF7F2] p-3.5">
                   <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-                    Tu pregunta armada (toca una ficha puesta para devolverla):
+                    {exercise.sectionId === 'interrogativa'
+                      ? 'Tu pregunta armada (toca una ficha puesta para devolverla):'
+                      : exercise.sectionId === 'negativa'
+                        ? 'Tu oración negativa armada (toca una ficha puesta para devolverla):'
+                        : 'Tu oración afirmativa armada (toca una ficha puesta para devolverla):'}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {(exState.orderedTokenIndices ?? []).length === 0 ? (
@@ -1338,9 +1389,20 @@ export function WasWereGame({
                       <p className="mt-1 text-sm font-bold text-[#065F46]">
                         {exercise.feedbackEs}
                       </p>
-                      <p className="mt-1.5 text-sm font-extrabold text-[#1E293B]">
-                        &ldquo;{exercise.spokenEnglish}&rdquo;
-                      </p>
+                      {exercise.correctedSentence ? (
+                        <div className="mt-2.5 rounded-xl border border-[#10B981]/40 bg-white px-3.5 py-2.5">
+                          <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                            Forma correcta:
+                          </span>
+                          <p className="mt-0.5 text-sm font-extrabold text-[#1E293B]">
+                            {exercise.correctedSentence}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-1.5 text-sm font-extrabold text-[#1E293B]">
+                          &ldquo;{exercise.spokenEnglish}&rdquo;
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -1354,7 +1416,9 @@ export function WasWereGame({
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-extrabold text-[#059669] shadow-2xs transition hover:bg-[#059669] hover:text-white"
                     >
                       <Volume2 className="h-4 w-4" />
-                      Escuchar frase
+                      {exercise.correctedSentence
+                        ? 'Escuchar forma correcta'
+                        : 'Escuchar frase'}
                     </button>
                   </div>
                 </div>

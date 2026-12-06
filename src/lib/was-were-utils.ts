@@ -54,10 +54,29 @@ export function diagnoseWasWereMistake(
   }
 
   if (exercise.kind === 'word-order') {
-    if (!/^(was|were)\b/i.test(norm)) {
-      return `En interrogativa, "Was" o "Were" siempre va al inicio antes del sujeto (${exercise.subjectLabel}). Reordena las fichas empezando por el verbo.`;
+    if (exercise.sectionId === 'interrogativa') {
+      if (!/^(was|were)\b/i.test(norm)) {
+        return `En interrogativa, "Was" o "Were" siempre va al inicio antes del sujeto (${exercise.subjectLabel}). Reordena las fichas empezando por el verbo.`;
+      }
+      return `¡Buen inicio con "${norm.split(' ')[0]}"! Ahora coloca el sujeto "${exercise.subjectLabel}" justo después y cierra con el complemento.`;
     }
-    return `¡Buen inicio con "${norm.split(' ')[0]}"! Ahora coloca el sujeto "${exercise.subjectLabel}" justo después y cierra con el complemento.`;
+
+    const expectedSubject = normalizeWasWereInput(exercise.subjectLabel);
+    if (exercise.sectionId === 'afirmativa') {
+      if (!norm.startsWith(expectedSubject)) {
+        return `En afirmativa, empieza siempre con el sujeto ("${exercise.subjectLabel}"), seguido de "was" o "were" y luego el complemento.`;
+      }
+      return `¡Bien por empezar con "${exercise.subjectLabel}"! Ahora coloca justo después el verbo ("was" o "were") y cierra con el complemento.`;
+    }
+
+    if (!norm.startsWith(expectedSubject)) {
+      return `En negativa, la estructura inicia con el sujeto ("${exercise.subjectLabel}"), seguido de "wasn't" o "weren't" y el complemento.`;
+    }
+    return `¡Buen inicio con "${exercise.subjectLabel}"! Ahora coloca "wasn't" o "weren't" justo después del sujeto y termina con el complemento.`;
+  }
+
+  if (exercise.kind === 'error-spot') {
+    return `Esa oración está bien escrita en inglés. Revisa las otras opciones buscando un error en was / were, su forma negativa o el orden de la pregunta. ${exercise.progressiveHints[0]}`;
   }
 
   if (exercise.kind === 'audio-short-answer') {
