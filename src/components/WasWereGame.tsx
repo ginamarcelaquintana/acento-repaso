@@ -37,7 +37,7 @@ import {
 import { voiceEngine } from '@/lib/voice-engine';
 import { TutorBubble, type TutorMood } from './TutorBubble';
 
-const WAS_WERE_STORAGE_KEY = 'accento_was_were_v2';
+const WAS_WERE_STORAGE_KEY = 'accento_was_were_v3';
 
 type ConfidenceRating = 'clear' | 'medium' | 'doubt';
 
@@ -939,34 +939,88 @@ export function WasWereGame({
               {currentSection.subtitle}
             </p>
 
-            <div className="mt-3.5 flex flex-wrap gap-1.5">
-              {exercises.map((ex, idx) => {
-                const exDone = Boolean(store.items[ex.id]?.solved);
-                const unlocked = isIndexUnlocked(exercises, idx);
-                const active = idx === exerciseIdx;
-                return (
-                  <button
-                    key={ex.id}
-                    type="button"
-                    disabled={!unlocked}
-                    onClick={() => navigateToExercise(currentSection.id, idx)}
-                    className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? 'border-[#1E293B] bg-[#1E293B] text-white shadow-xs'
-                        : exDone
-                          ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#059669] hover:border-[#059669]'
-                          : unlocked
-                            ? 'border-[#E6DEC8] bg-[#FAF7F2] text-[#334155] hover:border-[#2563EB]'
-                            : 'cursor-not-allowed border-[#F1F5F9] bg-[#F8FAFC] text-[#94A3B8]'
-                    }`}
+            {exercises.length === 15 ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {[
+                  { label: 'Completar (5)', start: 0, end: 5 },
+                  { label: 'Ordenar (5)', start: 5, end: 10 },
+                  { label: 'Escucha (5)', start: 10, end: 15 },
+                ].map((group) => (
+                  <div
+                    key={group.label}
+                    className="rounded-2xl border border-[#ECE5D8] bg-[#FAF7F2]/70 p-2.5"
                   >
-                    {!unlocked && <Lock className="h-3 w-3" />}
-                    {exDone && !active && <Check className="h-3 w-3" />}
-                    <span>{ex.numberLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
+                    <span className="mb-2 block text-[11px] font-extrabold uppercase tracking-wider text-[#64748B]">
+                      {group.label}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {exercises
+                        .slice(group.start, group.end)
+                        .map((ex, offset) => {
+                          const idx = group.start + offset;
+                          const exDone = Boolean(store.items[ex.id]?.solved);
+                          const unlocked = isIndexUnlocked(exercises, idx);
+                          const active = idx === exerciseIdx;
+                          return (
+                            <button
+                              key={ex.id}
+                              type="button"
+                              disabled={!unlocked}
+                              onClick={() =>
+                                navigateToExercise(currentSection.id, idx)
+                              }
+                              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+                                active
+                                  ? 'border-[#1E293B] bg-[#1E293B] text-white shadow-xs'
+                                  : exDone
+                                    ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#059669] hover:border-[#059669]'
+                                    : unlocked
+                                      ? 'border-[#E6DEC8] bg-white text-[#334155] hover:border-[#2563EB]'
+                                      : 'cursor-not-allowed border-[#F1F5F9] bg-[#F8FAFC] text-[#94A3B8]'
+                              }`}
+                            >
+                              {!unlocked && <Lock className="h-3 w-3" />}
+                              {exDone && !active && (
+                                <Check className="h-3 w-3" />
+                              )}
+                              <span>{ex.numberLabel}</span>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-3.5 flex flex-wrap gap-1.5">
+                {exercises.map((ex, idx) => {
+                  const exDone = Boolean(store.items[ex.id]?.solved);
+                  const unlocked = isIndexUnlocked(exercises, idx);
+                  const active = idx === exerciseIdx;
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      disabled={!unlocked}
+                      onClick={() => navigateToExercise(currentSection.id, idx)}
+                      className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'border-[#1E293B] bg-[#1E293B] text-white shadow-xs'
+                          : exDone
+                            ? 'border-[#10B981]/40 bg-[#ECFDF5] text-[#059669] hover:border-[#059669]'
+                            : unlocked
+                              ? 'border-[#E6DEC8] bg-[#FAF7F2] text-[#334155] hover:border-[#2563EB]'
+                              : 'cursor-not-allowed border-[#F1F5F9] bg-[#F8FAFC] text-[#94A3B8]'
+                      }`}
+                    >
+                      {!unlocked && <Lock className="h-3 w-3" />}
+                      {exDone && !active && <Check className="h-3 w-3" />}
+                      <span>{ex.numberLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Interactive Tutor Coach */}
@@ -987,6 +1041,15 @@ export function WasWereGame({
                 <span className="rounded-full bg-[#1E293B] px-3 py-1 text-xs font-extrabold text-white">
                   Ejercicio {exercise.numberLabel}
                 </span>
+                {exercises.length === 15 && (
+                  <span className="rounded-full border border-[#10B981]/35 bg-[#ECFDF5] px-3 py-1 text-xs font-bold text-[#059669]">
+                    {exerciseIdx < 5
+                      ? 'Parte 1 · Completar'
+                      : exerciseIdx < 10
+                        ? 'Parte 2 · Ordenar'
+                        : 'Parte 3 · Escucha'}
+                  </span>
+                )}
                 {exercise.kind === 'error-spot' && !isSolved ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#F43F5E]/35 bg-[#FFF1F2] px-3 py-1 text-xs font-bold text-[#E11D48]">
                     <AlertTriangle className="h-3.5 w-3.5" />
