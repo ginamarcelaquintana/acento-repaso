@@ -64,8 +64,20 @@ export interface WasWereExercise {
   spokenEnglish: string;
   progressiveHints: [string, string, string];
   feedbackEs: string;
+  translationEs: string;
   correctedSentence?: string;
   errorCategoryLabel?: string;
+}
+
+export interface WasWereCategoryGrade {
+  grade: number;
+  solvedCount: number;
+  totalCount: number;
+  firstTryCount: number;
+  totalMistakes: number;
+  completed: boolean;
+  labelEs: string;
+  tone: 'emerald' | 'blue' | 'amber' | 'rose';
 }
 
 export interface WasWereSection {

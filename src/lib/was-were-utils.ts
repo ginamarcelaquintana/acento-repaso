@@ -1,4 +1,7 @@
-import type { WasWereExercise } from '@/types/was-were-game';
+import type {
+  WasWereCategoryGrade,
+  WasWereExercise,
+} from '@/types/was-were-game';
 
 export function normalizeWasWereInput(raw: string): string {
   return raw
@@ -103,4 +106,65 @@ export function diagnoseWasWereMistake(
   }
 
   return `Revisa quién realiza la acción: ${exercise.subjectNote}. ${exercise.progressiveHints[0]}`;
+}
+
+export function computeCategoryQuizGrade(
+  exercises: WasWereExercise[],
+  items: Record<string, { solved?: boolean; wrongAttempts?: number }>
+): WasWereCategoryGrade {
+  const totalCount = exercises.length;
+  let solvedCount = 0;
+  let firstTryCount = 0;
+  let totalMistakes = 0;
+  let totalCredit = 0;
+
+  for (const ex of exercises) {
+    const st = items[ex.id];
+    const wrongs = Math.max(0, st?.wrongAttempts ?? 0);
+    totalMistakes += wrongs;
+    if (st?.solved) {
+      solvedCount += 1;
+      if (wrongs === 0) {
+        firstTryCount += 1;
+      }
+      totalCredit += 1 / (1 + wrongs);
+    }
+  }
+
+  const completed = totalCount > 0 && solvedCount === totalCount;
+  const rawGrade = totalCount > 0 ? (totalCredit / totalCount) * 5 : 0;
+  let grade = Math.round(rawGrade * 10) / 10;
+
+  if (totalMistakes > 0 && grade >= 5) {
+    grade = 4.9;
+  } else if (completed && totalMistakes === 0) {
+    grade = 5.0;
+  }
+
+  let labelEs = 'Necesita repaso';
+  let tone: WasWereCategoryGrade['tone'] = 'rose';
+  if (grade === 5.0) {
+    labelEs = '¡Perfecto · 5.0!';
+    tone = 'emerald';
+  } else if (grade >= 4.0) {
+    labelEs = 'Sobresaliente';
+    tone = 'emerald';
+  } else if (grade >= 3.0) {
+    labelEs = 'Aprobado';
+    tone = 'blue';
+  } else if (grade >= 2.0) {
+    labelEs = 'Por reforzar';
+    tone = 'amber';
+  }
+
+  return {
+    grade,
+    solvedCount,
+    totalCount,
+    firstTryCount,
+    totalMistakes,
+    completed,
+    labelEs,
+    tone,
+  };
 }

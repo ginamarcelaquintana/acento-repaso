@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Award,
   BookOpen,
   Check,
   CheckCircle2,
@@ -12,6 +13,8 @@ import {
   Flame,
   Headphones,
   Image as ImageIcon,
+  Info,
+  Languages,
   Lock,
   RotateCcw,
   Send,
@@ -19,6 +22,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import type {
+  WasWereCategoryGrade,
   WasWereCategoryId,
   WasWereExercise,
   WasWereSection,
@@ -31,19 +35,21 @@ import {
   WAS_WERE_SUBJECT_GUIDE,
 } from '@/data/was-were-game';
 import {
+  computeCategoryQuizGrade,
   diagnoseWasWereMistake,
   matchesWasWereAnswer,
 } from '@/lib/was-were-utils';
 import { voiceEngine } from '@/lib/voice-engine';
 import { TutorBubble, type TutorMood } from './TutorBubble';
 
-const WAS_WERE_STORAGE_KEY = 'accento_was_were_v4';
+const WAS_WERE_STORAGE_KEY = 'accento_was_were_v5';
 
 type ConfidenceRating = 'clear' | 'medium' | 'doubt';
 
 interface WasWereExerciseState {
   solved?: boolean;
   attempts?: number;
+  wrongAttempts?: number;
   hintLevel?: 0 | 1 | 2 | 3;
   selectedOption?: string;
   textInput?: string;
@@ -440,6 +446,7 @@ export function WasWereGame({
       (prev) => ({
         ...prev,
         attempts: nextAttempts,
+        wrongAttempts: (prev.wrongAttempts ?? 0) + 1,
         hintLevel: bumpedHint,
       }),
       0
@@ -568,6 +575,25 @@ export function WasWereGame({
     [store.items]
   );
 
+  const categoryGrades = useMemo(() => {
+    const map = {} as Record<WasWereCategoryId, WasWereCategoryGrade>;
+    for (const sec of WAS_WERE_SECTIONS) {
+      map[sec.id] = computeCategoryQuizGrade(sec.exercises, store.items);
+    }
+    return map;
+  }, [store.items]);
+
+  const currentCategoryGrade = categoryGrades[currentSection.id];
+
+  const overallQuizGrade = useMemo(
+    () =>
+      computeCategoryQuizGrade(
+        WAS_WERE_SECTIONS.flatMap((sec) => sec.exercises),
+        store.items
+      ),
+    [store.items]
+  );
+
   const nextActionMeta = useMemo(() => {
     if (exerciseIdx + 1 < exercises.length) {
       const nextEx = exercises[exerciseIdx + 1];
@@ -619,12 +645,14 @@ export function WasWereGame({
     const lines: string[] = [
       'ACCENTO — Juego Interactivo: Was & Were (Inglés A1)',
       `Ejercicios completados: ${totalSolvedCount}/${TOTAL_WAS_WERE_EXERCISES}`,
+      `Nota global del quiz: ${overallQuizGrade.grade.toFixed(1)} / 5.0 (Al primer intento: ${overallQuizGrade.firstTryCount}/${TOTAL_WAS_WERE_EXERCISES}, Errores totales: ${overallQuizGrade.totalMistakes})`,
       '',
     ];
     for (const sec of WAS_WERE_SECTIONS) {
-      const done = sec.exercises.filter((ex) => store.items[ex.id]?.solved)
-        .length;
-      lines.push(`${sec.badge}: ${done}/${sec.exercises.length}`);
+      const catGrade = categoryGrades[sec.id];
+      lines.push(
+        `${sec.badge}: ${catGrade.solvedCount}/${catGrade.totalCount} · Nota quiz: ${catGrade.grade.toFixed(1)}/5.0 (Al 1er intento: ${catGrade.firstTryCount}, Errores: ${catGrade.totalMistakes})`
+      );
       for (const ex of sec.exercises) {
         const st = store.items[ex.id];
         if (st?.confidence === 'doubt' || st?.feedbackNote) {
@@ -823,6 +851,17 @@ export function WasWereGame({
                 Progreso en Was &amp; Were: {totalSolvedCount} /{' '}
                 {TOTAL_WAS_WERE_EXERCISES}
               </h1>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/40 bg-[#FFFBEB] px-3.5 py-1 text-xs font-extrabold text-[#B45309]">
+                  <Award className="h-3.5 w-3.5" />
+                  Nota global: {overallQuizGrade.grade.toFixed(1)} / 5.0
+                </span>
+                <span className="text-xs font-semibold text-[#64748B]">
+                  Al primer intento: {overallQuizGrade.firstTryCount}/
+                  {TOTAL_WAS_WERE_EXERCISES} · Errores totales:{' '}
+                  {overallQuizGrade.totalMistakes}
+                </span>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
@@ -846,9 +885,8 @@ export function WasWereGame({
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WAS_WERE_SECTIONS.map((sec) => {
-              const done = sec.exercises.filter(
-                (ex) => store.items[ex.id]?.solved
-              ).length;
+              const catGrade = categoryGrades[sec.id];
+              const done = catGrade.solvedCount;
               const pct = Math.round((done / sec.exercises.length) * 100);
               return (
                 <div
@@ -858,8 +896,16 @@ export function WasWereGame({
                   <p className="text-xs font-bold text-[#059669]">
                     {sec.badge}
                   </p>
-                  <p className="mt-1 text-lg font-extrabold text-[#1E293B]">
-                    {done} / {sec.exercises.length}
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <p className="text-lg font-extrabold text-[#1E293B]">
+                      {done} / {sec.exercises.length}
+                    </p>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-extrabold text-[#B45309] border border-[#F59E0B]/35">
+                      {catGrade.grade.toFixed(1)} / 5.0
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] font-medium text-[#64748B]">
+                    1er intento: {catGrade.firstTryCount}/{catGrade.totalCount} · Errores: {catGrade.totalMistakes}
                   </p>
                   <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
                     <div
@@ -897,9 +943,8 @@ export function WasWereGame({
           <div className="mb-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {WAS_WERE_SECTIONS.map((sec) => {
               const isActive = sec.id === currentSection.id;
-              const doneInSec = sec.exercises.filter(
-                (ex) => store.items[ex.id]?.solved
-              ).length;
+              const catGrade = categoryGrades[sec.id];
+              const doneInSec = catGrade.solvedCount;
               return (
                 <button
                   key={sec.id}
@@ -923,10 +968,15 @@ export function WasWereGame({
                       {doneInSec}/{sec.exercises.length} completados
                     </span>
                   </div>
-                  {doneInSec === sec.exercises.length && (
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10B981] text-white">
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
+                  {catGrade.completed && (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span className="rounded-full border border-[#F59E0B]/40 bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-extrabold text-[#B45309]">
+                        {catGrade.grade.toFixed(1)} / 5.0
+                      </span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#10B981] text-white">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   )}
                 </button>
               );
@@ -1386,6 +1436,13 @@ export function WasWereGame({
             {/* Word-Order Interactive Builder */}
             {exercise.kind === 'word-order' && exercise.wordTokens && (
               <div className="mt-4 space-y-4">
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#2563EB]/25 bg-[#EFF6FF]/75 px-4 py-3 text-xs leading-relaxed text-[#1E3A8A]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" />
+                  <p>
+                    <strong className="font-extrabold">Instrucción:</strong> Haz clic en las palabras para ordenarlas y formar la frase. Si te equivocas, vuelve a hacer clic sobre cualquier palabra que ya pusiste para devolverla al inicio (o usa &ldquo;Limpiar orden&rdquo;).
+                  </p>
+                </div>
+
                 <div className="min-h-[68px] rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-[#FAF7F2] p-3.5">
                   <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
                     {exercise.sectionId === 'interrogativa'
@@ -1514,6 +1571,17 @@ export function WasWereGame({
                           &ldquo;{exercise.spokenEnglish}&rdquo;
                         </p>
                       )}
+                      <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-[#10B981]/30 bg-white/90 px-3.5 py-2.5">
+                        <Languages className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+                        <div>
+                          <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#059669]">
+                            Traducción al español:
+                          </span>
+                          <p className="mt-0.5 text-sm font-semibold text-[#334155]">
+                            {exercise.translationEs}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -1533,6 +1601,72 @@ export function WasWereGame({
                     </button>
                   </div>
                 </div>
+
+                {/* Quiz Grade Card when Category Completed */}
+                {currentCategoryGrade.completed && (
+                  <div className="rounded-2xl border-2 border-[#F59E0B]/45 bg-[#FFFBEB] p-5 shadow-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F59E0B] text-white shadow-2xs">
+                          <Award className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <span className="block text-[11px] font-extrabold uppercase tracking-wider text-[#B45309]">
+                            Nota del Quiz · {currentSection.badge}
+                          </span>
+                          <h3 className="font-display text-lg font-extrabold text-[#78350F]">
+                            {currentCategoryGrade.grade.toFixed(1)} / 5.0 ·{' '}
+                            {currentCategoryGrade.labelEs}
+                          </h3>
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-3.5 py-1 text-sm font-extrabold ${
+                          currentCategoryGrade.tone === 'emerald'
+                            ? 'bg-[#ECFDF5] text-[#059669] border border-[#10B981]/40'
+                            : currentCategoryGrade.tone === 'blue'
+                              ? 'bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/30'
+                              : currentCategoryGrade.tone === 'amber'
+                                ? 'bg-white text-[#B45309] border border-[#F59E0B]/40'
+                                : 'bg-[#FFF1F2] text-[#E11D48] border border-[#F43F5E]/40'
+                        }`}
+                      >
+                        {currentCategoryGrade.grade.toFixed(1)} / 5.0
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      <div className="rounded-xl border border-[#F59E0B]/25 bg-white px-3 py-2 text-xs">
+                        <span className="block text-[#64748B]">Completados</span>
+                        <strong className="text-sm font-extrabold text-[#1E293B]">
+                          {currentCategoryGrade.solvedCount}/
+                          {currentCategoryGrade.totalCount}
+                        </strong>
+                      </div>
+                      <div className="rounded-xl border border-[#F59E0B]/25 bg-white px-3 py-2 text-xs">
+                        <span className="block text-[#64748B]">
+                          Al primer intento
+                        </span>
+                        <strong className="text-sm font-extrabold text-[#059669]">
+                          {currentCategoryGrade.firstTryCount}/
+                          {currentCategoryGrade.totalCount}
+                        </strong>
+                      </div>
+                      <div className="rounded-xl border border-[#F59E0B]/25 bg-white px-3 py-2 text-xs">
+                        <span className="block text-[#64748B]">
+                          Errores totales
+                        </span>
+                        <strong className="text-sm font-extrabold text-[#E11D48]">
+                          {currentCategoryGrade.totalMistakes}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <p className="mt-2.5 text-xs font-medium text-[#78350F]">
+                      Tu nota sobre 5.0 descuenta cada error cometido antes de acertar. Saca 5.0 quien responde todo bien desde el primer intento.
+                    </p>
+                  </div>
+                )}
 
                 {/* High-Contrast Full-Width Next CTA Banner */}
                 <button

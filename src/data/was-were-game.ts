@@ -116,6 +116,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'En pasado simple, "I" comparte la misma forma que he, she e it.',
           'Selecciona "was".',
         ],
+        translationEs: "Ayer por la tarde, yo estuve muy feliz en casa.",
         feedbackEs:
           'Correcto: con "I" siempre usamos "was" ("Yesterday afternoon, I was very happy at home.").',
       },
@@ -145,6 +146,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como son varias personas hablando de "ellos", equivale al pronombre "They".',
           'Con "They" corresponde la forma plural "were".',
         ],
+        translationEs: "El viernes pasado, Roberto, María y José estuvieron en el auditorio universitario.",
         feedbackEs:
           '¡Excelente! "Roberto, María and José" equivale a "They" (ellos), por eso usamos "were".',
       },
@@ -175,6 +177,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Puedes reemplazar "Roberto" por el pronombre "He" (él).',
           'Todo sujeto singular masculino ("He") lleva "was".',
         ],
+        translationEs: "Roberto estaba feliz con una taza de café caliente en la cafetería del campus.",
         feedbackEs:
           '¡Muy bien! "Roberto" equivale a "He" (él), así que va con "was".',
       },
@@ -205,6 +208,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Al juntar dos nombres con "and", el sujeto pasa a ser plural ("They").',
           'El plural "They" usa siempre "were".',
         ],
+        translationEs: "María y José estaban en la biblioteca con sus libros.",
         feedbackEs:
           'Exacto: "María and José" equivale a "They", por eso se dice "María and José were in the library...".',
       },
@@ -235,6 +239,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"Tú y yo" juntos significamos "nosotros" = pronombre "We".',
           'Para "We" (nosotros) siempre se utiliza "were".',
         ],
+        translationEs: "Tú y yo estábamos bajo un mismo paraguas en la lluvia.",
         feedbackEs:
           '¡Excelente atención! Aunque aparezca "I", "You and I" equivale a "We" (nosotros) y siempre lleva "were".',
       },
@@ -258,6 +263,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Inmediatamente después del sujeto singular "My dog" va el verbo "was".',
           'Orden completo: My dog + was + very hungry + yesterday.',
         ],
+        translationEs: "Mi perro estaba muy hambriento ayer.",
         feedbackEs:
           '¡Muy bien! Sujeto ("My dog" = It) + "was" + complemento ("very hungry yesterday.").',
       },
@@ -279,6 +285,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como equivale a "We", el verbo siguiente debe ser "were".',
           'Orden completo: You and I + were + in Pamplona + last weekend.',
         ],
+        translationEs: "Tú y yo estuvimos en Pamplona el fin de semana pasado.",
         feedbackEs:
           '¡Muy bien! "You and I" = We (nosotros) → "You and I were in Pamplona last weekend."',
       },
@@ -300,6 +307,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Después de "Camila" coloca el verbo en pasado singular "was".',
           'Orden completo: Camila + was + at the library + on Monday.',
         ],
+        translationEs: "Camila estuvo en la biblioteca el lunes.",
         feedbackEs:
           '¡Excelente! "Camila was at the library on Monday." ("Camila" = She → was).',
       },
@@ -321,6 +329,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Sigue con el verbo plural "were" y luego el estado ("very excited").',
           'Orden completo: The students + were + very excited + in class.',
         ],
+        translationEs: "Los estudiantes estaban muy emocionados en clase.",
         feedbackEs:
           '¡Perfecto! "The students" = They → "The students were very excited in class."',
       },
@@ -342,6 +351,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Después del sujeto singular va "was", seguido de la descripción ("very easy").',
           'Orden completo: The English exam + was + very easy + for our class.',
         ],
+        translationEs: "El examen de inglés estuvo muy fácil para nuestra clase.",
         feedbackEs:
           '¡Impecable! "The English exam was very easy for our class." ("The English exam" = It → was).',
       },
@@ -370,6 +380,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Con el sujeto femenino singular "She", la única forma gramatical válida es "was".',
           'Selecciona "She was excited about her first day at the university."',
         ],
+        translationEs: "Ella estaba emocionada por su primer día en la universidad.",
         feedbackEs:
           '¡Bien escuchado! "She was excited..." combina correctamente el pronombre "She" con "was".',
       },
@@ -396,6 +407,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Todo grupo que te incluye a ti ("... and I") equivale a "We" (nosotros).',
           'Elige la oración con "were".',
         ],
+        translationEs: "Mis amigos y yo estábamos orgullosos de nuestra presentación grupal.",
         feedbackEs:
           '¡Perfecto! "My friends and I" equivale a "We" (nosotros), por lo tanto lleva "were".',
       },
@@ -422,6 +434,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como son dos personas (= They), debe usarse "were".',
           'Selecciona "Roberto and Ana were at the cafeteria at noon."',
         ],
+        translationEs: "Roberto y Ana estuvieron en la cafetería al mediodía.",
         feedbackEs:
           '¡Exacto! "Roberto and Ana" equivale a "They", por eso escuchaste "were".',
       },
@@ -448,6 +461,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'La oración es afirmativa y usa "was".',
           'Selecciona "The weather was cold and foggy in Pamplona."',
         ],
+        translationEs: "El clima estuvo frío y con niebla en Pamplona.",
         feedbackEs:
           '¡Muy bien! "The weather" = It → "The weather was cold and foggy in Pamplona."',
       },
@@ -474,6 +488,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'En inglés, "You" siempre trabaja con "were", nunca con "was".',
           'Selecciona "You were very punctual for our English workshop."',
         ],
+        translationEs: "Tú fuiste muy puntual para nuestro taller de inglés.",
         feedbackEs:
           '¡Excelente cierre de la Categoría 1! "You were very punctual for our English workshop."',
       },
@@ -514,6 +529,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Para volverlo negativo basta añadir "not" → "wasn\'t".',
           'Selecciona "wasn\'t".',
         ],
+        translationEs: "Él no estuvo en casa ayer por la noche; estuvo en el estadio.",
         feedbackEs:
           'Correcto: con "He" la forma negativa en pasado es "wasn\'t" (was not).',
       },
@@ -545,6 +561,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Equivale al pronombre "They" (ellos).',
           'Con "They" negamos usando "weren\'t".',
         ],
+        translationEs: "María y José no estaban bajo la lluvia; ¡fue un día brillante y soleado!",
         feedbackEs:
           '¡Exacto! Como "María and José" equivale a "They", su forma negativa es "weren\'t".',
       },
@@ -575,6 +592,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Equivale a "They" (ellos).',
           'Elige "weren\'t".',
         ],
+        translationEs: "A las 6:00 a. m., los estudiantes todavía no estaban en el salón de clase.",
         feedbackEs:
           '¡Muy bien! "The students" es plural (= They) y requiere "weren\'t".',
       },
@@ -605,6 +623,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Para un animal u objeto en singular usamos el pronombre "It".',
           'La negativa de "It was" es "wasn\'t".',
         ],
+        translationEs: "El cachorro no estuvo ruidoso anoche; estuvo tranquilo en el sofá.",
         feedbackEs:
           '¡Perfecto! "The puppy" = It → "The puppy wasn\'t noisy last night...".',
       },
@@ -630,6 +649,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Para volverlo negativo escribe "wasn\'t" (con apóstrofe) o "was not".',
           "Usa el botón rápido ' para escribir \"wasn't\".",
         ],
+        translationEs: "Roberto no llegó tarde a su clase.",
         feedbackEs:
           '¡Muy bien! "Roberto was late..." pasa a negativa como "Roberto wasn\'t late..." (o "was not").',
       },
@@ -653,6 +673,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Inmediatamente después del sujeto va el auxiliar negativo "weren\'t".',
           'Orden completo: You and I + weren\'t + tired + after class.',
         ],
+        translationEs: "Tú y yo no estábamos cansados después de clase.",
         feedbackEs:
           '¡Excelente! Sujeto ("You and I" = We) + "weren\'t" + complemento ("tired after class.").',
       },
@@ -674,6 +695,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como equivale a "We", coloca justo después "weren\'t".',
           'Orden completo: My parents and I + weren\'t + in Bogotá + last month.',
         ],
+        translationEs: "Mis padres y yo no estuvimos en Bogotá el mes pasado.",
         feedbackEs:
           'Correcto: "My parents and I" = We → "My parents and I weren\'t in Bogotá last month."',
       },
@@ -695,6 +717,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Después va "wasn\'t" y luego el adjetivo "cold".',
           'Orden completo: The coffee + wasn\'t + cold + this morning.',
         ],
+        translationEs: "El café no estaba frío esta mañana.",
         feedbackEs:
           '¡Muy bien! "The coffee wasn\'t cold this morning." ("The coffee" = It → wasn\'t).',
       },
@@ -716,6 +739,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Inmediatamente después va el verbo negativo plural "weren\'t".',
           'Orden completo: Carlos and Sofía + weren\'t + in the auditorium + yesterday.',
         ],
+        translationEs: "Carlos y Sofía no estuvieron en el auditorio ayer.",
         feedbackEs:
           '¡Perfecto! "Carlos and Sofía" = They → "Carlos and Sofía weren\'t in the auditorium yesterday."',
       },
@@ -737,6 +761,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Sigue inmediatamente el verbo negativo singular "wasn\'t".',
           'Orden completo: I + wasn\'t + nervous + during the exam.',
         ],
+        translationEs: "Yo no estuve nervioso durante el examen.",
         feedbackEs:
           '¡Excelente! Con "I" negamos siempre con "wasn\'t": "I wasn\'t nervous during the exam."',
       },
@@ -765,6 +790,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como Laura es una sola persona (She), solo "wasn\'t" es correcto.',
           'Selecciona "Laura wasn\'t nervous during her presentation."',
         ],
+        translationEs: "Laura no estuvo nerviosa durante su presentación.",
         feedbackEs:
           '¡Bien escuchado! En el audio dice "Laura wasn\'t nervous during her presentation."',
       },
@@ -791,6 +817,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"The buses" equivale a "They" (ellos), así que debe llevar "weren\'t".',
           'Selecciona "The buses weren\'t full at six in the morning."',
         ],
+        translationEs: "Los buses no estaban llenos a las seis de la mañana.",
         feedbackEs:
           '¡Genial! "The buses weren\'t full at six in the morning."',
       },
@@ -817,6 +844,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Se escucha claramente la forma negativa "wasn\'t".',
           'Selecciona "My brother wasn\'t at the library yesterday afternoon."',
         ],
+        translationEs: "Mi hermano no estuvo en la biblioteca ayer por la tarde.",
         feedbackEs:
           '¡Muy bien! "My brother" = He → "My brother wasn\'t at the library yesterday afternoon."',
       },
@@ -843,6 +871,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'En negativa plural usamos "weren\'t".',
           'Selecciona "You and Mateo weren\'t late for the biology lab."',
         ],
+        translationEs: "Tú y Mateo no llegaron tarde al laboratorio de biología.",
         feedbackEs:
           '¡Correcto! "You and Mateo weren\'t late for the biology lab."',
       },
@@ -869,6 +898,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Su negativa es "wasn\'t", y se oye "wasn\'t difficult".',
           'Selecciona "The homework wasn\'t difficult for our group."',
         ],
+        translationEs: "La tarea no fue difícil para nuestro grupo.",
         feedbackEs:
           '¡Excelente cierre de Negativa! "The homework wasn\'t difficult for our group."',
       },
@@ -911,6 +941,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como Sofía es una sola mujer (= She), necesita el auxiliar singular.',
           'Selecciona "Was".',
         ],
+        translationEs: "¿Estaba Sofía feliz en su ceremonia de graduación?",
         feedbackEs:
           'Correcto: "Was Sofía happy at her graduation ceremony?" ("Sofía" = She → Was).',
       },
@@ -941,6 +972,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Como termina en "-s" y ves a todo el equipo, equivale a "They" (ellos).',
           'Las preguntas con "They" siempre comienzan con "Were".',
         ],
+        translationEs: "¿Estaban emocionados los jugadores después del partido final?",
         feedbackEs:
           '¡Bien! "Were the players excited...?" porque "the players" = They → Were.',
       },
@@ -971,6 +1003,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"Carlos" equivale al pronombre "He" (él).',
           'Con "He" la pregunta comienza con "Was".',
         ],
+        translationEs: "¿Estaba Carlos despierto a medianoche en su habitación?",
         feedbackEs:
           'Correcto: "Was Carlos awake at midnight in his bedroom?" ("Carlos" = He → Was).',
       },
@@ -999,6 +1032,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Tanto con "you" como con plural siempre preguntamos con "Were".',
           'Selecciona "Were".',
         ],
+        translationEs: "¿Estuvieron tú y tus amigos en el auditorio ayer?",
         feedbackEs:
           '¡Excelente! "Were you and your friends in the auditorium yesterday?"',
       },
@@ -1027,6 +1061,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Un lugar en singular equivale al pronombre "It".',
           'Con "It" la pregunta comienza con "Was".',
         ],
+        translationEs: "¿Estuvo abierta la biblioteca universitaria el sábado por la mañana?",
         feedbackEs:
           '¡Muy bien! "the university library" = It → "Was the university library open on Saturday morning?"',
       },
@@ -1050,6 +1085,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Después del verbo "Was" va inmediatamente el sujeto ("Roberto").',
           'Orden completo: Was + Roberto + tired + after class?',
         ],
+        translationEs: "¿Estaba Roberto cansado después de clase?",
         feedbackEs:
           '¡Impecable! En interrogativa invertimos el orden: "Was Roberto tired after class?"',
       },
@@ -1071,6 +1107,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Luego coloca el sujeto completo ("María and José").',
           'Cierra con lugar y tiempo: "at the library" + "yesterday?".',
         ],
+        translationEs: "¿Estuvieron María y José en la biblioteca ayer?",
         feedbackEs:
           '¡Muy bien ordenado! "Were María and José at the library yesterday?"',
       },
@@ -1092,6 +1129,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Coloca justo después el sujeto completo: "you and your sister".',
           'Termina con "in Pamplona" + "last weekend?".',
         ],
+        translationEs: "¿Estuvieron tú y tu hermana en Pamplona el fin de semana pasado?",
         feedbackEs:
           '¡Perfecto! "Were you and your sister in Pamplona last weekend?"',
       },
@@ -1113,6 +1151,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Inmediatamente después va el sujeto "the weather".',
           'Cierra con "cold" + "this morning?".',
         ],
+        translationEs: "¿Estuvo frío el clima esta mañana?",
         feedbackEs:
           '¡Excelente! "Was the weather cold this morning?" ("the weather" = It → Was).',
       },
@@ -1134,6 +1173,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Luego va el sujeto completo ("Camila and Luis") y después "happy".',
           'Orden completo: Were + Camila and Luis + happy + with their grades?',
         ],
+        translationEs: "¿Estaban Camila y Luis felices con sus notas?",
         feedbackEs:
           '¡Muy bien! "Were Camila and Luis happy with their grades?"',
       },
@@ -1163,6 +1203,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'La señal marca negativo (✗ No), así que descarta "Yes, it was."',
           'Para "it" en negativo la respuesta corta correcta es "No, it wasn\'t."',
         ],
+        translationEs: "¿Fue difícil el examen de inglés? — No, no lo fue.",
         feedbackEs:
           '¡Excelente! "the English exam" se reemplaza por "it" en respuestas cortas → "No, it wasn\'t."',
       },
@@ -1190,6 +1231,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"Nosotros" es "we", y "we" siempre usa "were".',
           'Elige "Yes, we were."',
         ],
+        translationEs: "¿Estuvieron tú y Ana en la cafetería universitaria? — Sí, sí estuvimos.",
         feedbackEs:
           '¡Brillante! Cuando la pregunta dice "you and Ana", quien responde usa "we" → "Yes, we were."',
       },
@@ -1217,6 +1259,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'La señal es negativa (✗ No), así que busca "No, they ...".',
           'Con "they" la negativa correcta es "No, they weren\'t."',
         ],
+        translationEs: "¿Llegaron tarde a clase Roberto y Camila? — No, no llegaron tarde.",
         feedbackEs:
           '¡Muy bien! "Roberto and Camila" = they → "No, they weren\'t."',
       },
@@ -1244,6 +1287,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'La señal es positiva (✓ Sí).',
           'Con "he" la respuesta corta afirmativa es "Yes, he was."',
         ],
+        translationEs: "¿Estaba el profesor Andrés en su oficina? — Sí, sí estaba.",
         feedbackEs:
           '¡Perfecto! "Professor Andrés" = he → "Yes, he was."',
       },
@@ -1271,6 +1315,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'La señal marca negativo (✗ No), así que descarta "Yes, she was."',
           'Selecciona "No, she wasn\'t."',
         ],
+        translationEs: "¿Estaba María cansada después del taller? — No, no lo estaba.",
         feedbackEs:
           '¡Excelente cierre de Interrogativa! "María" = she → "No, she wasn\'t."',
       },
@@ -1311,6 +1356,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Fíjate en la opción con tres nombres propios: "Roberto, María and José".',
           'El error está en la opción B: como son "They", debe ser "were", no "was".',
         ],
+        translationEs: "Roberto, María y José estuvieron en el auditorio ayer.",
         feedbackEs:
           '¡Bien visto! "Roberto, María and José" equivale a "They", así que nunca va con "was".',
       },
@@ -1339,6 +1385,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"You and I" significa "nosotros" (= We), no "yo".',
           'El error está en la opción A: "You and I" exige "were".',
         ],
+        translationEs: "Tú y yo estuvimos en la cafetería universitaria el lunes.",
         feedbackEs:
           '¡Excelente ojo! Aunque veas "I", "You and I" equivale a "We" y siempre usa "were".',
       },
@@ -1367,6 +1414,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Busca la opción donde aparece "didn\'t" mezclado con "was".',
           'El error está en la opción D: "didn\'t was" no existe en inglés.',
         ],
+        translationEs: "Camila no estuvo en casa anoche.",
         feedbackEs:
           '¡Genial! Nunca combines "didn\'t" con was o were. La forma correcta es "Camila wasn\'t at home last night."',
       },
@@ -1395,6 +1443,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Mira "My friends and I" (mis amigos y yo): equivale a "We" (nosotros).',
           'El error está en la opción A: con "We" debe ser "weren\'t".',
         ],
+        translationEs: "Mis amigos y yo no estábamos listos para el quiz.",
         feedbackEs:
           '¡Muy bien! "My friends and I" equivale a "We", así que su negativa es "weren\'t".',
       },
@@ -1423,6 +1472,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Busca una pregunta que empieza con el nombre del sujeto en lugar de "Was" o "Were".',
           'El error está en la opción C: "Roberto was...?" no invirtió el orden.',
         ],
+        translationEs: "¿Estuvo Roberto en la cafetería del campus ayer?",
         feedbackEs:
           '¡Excelente! Para preguntar en inglés siempre invertimos el verbo al inicio: "Was Roberto at the campus café yesterday?"',
       },
@@ -1452,6 +1502,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Busca una oración con sujeto plural usando "were".',
           'La única oración correcta es la opción C: "María and José were in the library yesterday."',
         ],
+        translationEs: "María y José estuvieron en la biblioteca ayer.",
         feedbackEs:
           '¡Exacto! "María and José were in the library yesterday." ("María and José" = They → were).',
       },
@@ -1479,6 +1530,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Recuerda que "My dog" es un solo animal (= It), así que lleva "was".',
           'La única oración correcta es la opción B: "My dog was very quiet last night."',
         ],
+        translationEs: "Mi perro estuvo muy tranquilo anoche.",
         feedbackEs:
           '¡Muy bien! "My dog was very quiet last night." ("My dog" = It → was).',
       },
@@ -1506,6 +1558,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"My parents and I" equivale a "We" (nosotros), por eso lleva "weren\'t".',
           'La única correcta es la opción D: "My parents and I weren\'t in Bogotá last month."',
         ],
+        translationEs: "Mis padres y yo no estuvimos en Bogotá el mes pasado.",
         feedbackEs:
           '¡Perfecto! "My parents and I weren\'t in Bogotá last month." ("My parents and I" = We → weren\'t).',
       },
@@ -1533,6 +1586,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           '"your classmates" está en plural (= They), así que requiere "Were" al inicio.',
           'La única pregunta correcta es la opción C: "Were your classmates in the auditorium?"',
         ],
+        translationEs: "¿Estuvieron tus compañeros en el auditorio?",
         feedbackEs:
           '¡Excelente! "Were your classmates in the auditorium?" ("your classmates" = They → Were).',
       },
@@ -1560,6 +1614,7 @@ export const WAS_WERE_SECTIONS: WasWereSection[] = [
           'Descarta "they was", "it weren\'t" y "Did Roberto was".',
           'La única correcta es la opción D: "Were you and Ana at the café? — Yes, we were."',
         ],
+        translationEs: "¿Estuvieron tú y Ana en la cafetería? — Sí, sí estuvimos.",
         feedbackEs:
           '¡Felicitaciones! "Were you and Ana at the café? — Yes, we were." ¡Dominaste las 4 categorías!',
       },
