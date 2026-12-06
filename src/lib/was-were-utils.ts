@@ -79,6 +79,10 @@ export function diagnoseWasWereMistake(
     return `Esa oración está bien escrita en inglés. Revisa las otras opciones buscando un error en was / were, su forma negativa o el orden de la pregunta. ${exercise.progressiveHints[0]}`;
   }
 
+  if (exercise.kind === 'correct-spot') {
+    return `Esa oración tiene un error en was / were, en su forma negativa o en el orden de la pregunta. Busca entre las otras opciones la única completamente correcta. ${exercise.progressiveHints[0]}`;
+  }
+
   if (exercise.kind === 'audio-short-answer') {
     const isYesAnswer = exercise.correctAnswer.toLowerCase().startsWith('yes');
     if (isYesAnswer && norm.startsWith('no')) {

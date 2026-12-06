@@ -11,7 +11,8 @@ export type WasWereExerciseKind =
   | 'transform-type'
   | 'word-order'
   | 'audio-short-answer'
-  | 'error-spot';
+  | 'error-spot'
+  | 'correct-spot';
 
 export interface WasWereOption {
   id: string;
